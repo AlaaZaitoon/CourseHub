@@ -1,7 +1,12 @@
+<p align="left">
+  <img src="./CourseHub.png" alt="CourseHub Logo" width="72" />
+</p>
+
 # CourseHub — Digital Transformation E-Learning Platform
 
 **Software Engineering Course — Horus University (HUE)**  
-**Supervised by:** Dr. Warda Mohammed
+**Course Lecturer:** Dr. Warda Mohammed  
+**Teaching Assistant (TA):** Eng. Aml Sabry
 
 CourseHub is a modular 3-tier e-learning web application connecting **Students**, **Instructors**, and **Administrators** with role-based access control, curated external video/PDF lessons, automated backend progress tracking, auto-graded MCQ quizzes, and printable digital certificates of completion.
 
