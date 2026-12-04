@@ -21,12 +21,14 @@
 
     if (enrollments.length === 0) {
       grid.innerHTML = `
-        <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center">
-          <p class="text-lg font-bold text-slate-800 mb-1">You haven't enrolled in any courses yet</p>
-          <p class="text-sm text-slate-500 mb-5">Explore our approved catalog to start learning for free.</p>
-          <a href="index.html" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-            Explore Catalog
-          </a>
+        <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 sm:p-12 text-center space-y-3">
+          <p class="text-lg font-bold text-slate-800">You have not enrolled in any courses yet</p>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">Browse our catalog of admin-approved courses and enroll for free to begin learning.</p>
+          <div class="pt-2">
+            <a href="index.html" class="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+              Explore Course Catalog
+            </a>
+          </div>
         </div>
       `;
       return;
@@ -41,51 +43,51 @@
         if (item.certificate_id) {
           secondaryCta = `
             <a href="certificate.html?id=${encodeURIComponent(item.certificate_id)}"
-               class="block w-full text-center px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+               class="min-h-[44px] flex items-center justify-center w-full px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
               View Certificate (${escapeHtml(item.certificate_id)})
             </a>
           `;
         } else if (item.has_quiz && isDone) {
           secondaryCta = `
             <a href="quiz.html?courseId=${encodeURIComponent(item.course_id)}"
-               class="block w-full text-center px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
-              Take Final Quiz
+               class="min-h-[44px] flex items-center justify-center w-full px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+              Take Final Quiz &rarr;
             </a>
           `;
         } else if (item.has_quiz) {
           secondaryCta = `
-            <span class="block w-full text-center px-4 py-2 rounded-xl bg-slate-100 text-slate-500 text-xs font-medium">
-              Quiz unlocks at 100% progress
+            <span class="min-h-[40px] flex items-center justify-center w-full px-4 py-2 rounded-xl bg-slate-100 text-slate-500 text-xs font-medium">
+              &#128274; Final quiz unlocks at 100% progress
             </span>
           `;
         }
 
         return `
-          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+          <article class="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition p-6 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+              <div class="flex items-center justify-between gap-2 mb-3.5">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100">
                   ${escapeHtml(item.category)}
                 </span>
-                <span class="text-xs font-semibold ${isDone ? 'text-emerald-600' : 'text-slate-500'}">
+                <span class="text-xs font-bold ${isDone ? 'text-emerald-600' : 'text-indigo-600'}">
                   ${progress}% Complete
                 </span>
               </div>
 
-              <h2 class="text-lg font-bold text-slate-900 mb-1 line-clamp-2">${escapeHtml(item.title)}</h2>
-              <p class="text-xs text-slate-500 mb-4">Instructor: ${escapeHtml(item.instructor_name)}</p>
+              <h2 class="text-lg font-bold text-slate-900 mb-1 line-clamp-2 font-display">${escapeHtml(item.title)}</h2>
+              <p class="text-xs font-medium text-slate-500 mb-4">Instructor: ${escapeHtml(item.instructor_name)}</p>
 
               <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-2">
-                <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-indigo-600'} transition-all" style="width: ${progress}%"></div>
+                <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full transition-all duration-300" style="width: ${progress}%"></div>
               </div>
               <p class="text-xs text-slate-500 mb-5">
                 ${escapeHtml(item.completed_lessons)} of ${escapeHtml(item.total_lessons)} lessons completed
               </p>
             </div>
 
-            <div class="space-y-2">
+            <div class="space-y-2.5">
               <a href="learn.html?courseId=${encodeURIComponent(item.course_id)}"
-                 class="block w-full text-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                 class="min-h-[44px] flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition">
                 ${progress > 0 ? 'Continue Learning' : 'Start Learning'}
               </a>
               ${secondaryCta}
@@ -103,7 +105,19 @@
     const user = requireAuth(['STUDENT']);
     if (!user) return;
 
-    grid.innerHTML = '<div class="col-span-full text-sm text-slate-500">Loading your enrolled courses...</div>';
+    grid.innerHTML = Array.from({ length: 3 })
+      .map(
+        () => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse space-y-4">
+          <div class="h-5 w-24 bg-slate-200 rounded-full"></div>
+          <div class="h-6 w-3/4 bg-slate-200 rounded"></div>
+          <div class="h-3 w-full bg-slate-100 rounded-full"></div>
+          <div class="h-11 w-full bg-slate-200 rounded-xl"></div>
+        </div>
+      `
+      )
+      .join('');
+
     try {
       const result = await apiRequest('/enrollments/my-courses');
       renderEnrollmentsGrid((result.data && result.data.enrollments) || []);
@@ -137,7 +151,62 @@
       quiz: null,
       certificate: null,
       activeLessonId: null,
+      mediaView: 'video', // 'video' | 'pdf' | 'both'
     };
+
+    function applyMediaTabVisibility(hasVideo, hasPdf) {
+      const tabsBar = document.getElementById('media-tabs-bar');
+      const videoTab = document.getElementById('media-tab-video');
+      const pdfTab = document.getElementById('media-tab-pdf');
+      const bothTab = document.getElementById('media-tab-both');
+      const videoWrapper = document.getElementById('video-wrapper');
+      const pdfWrapper = document.getElementById('pdf-wrapper');
+
+      if (!hasVideo && !hasPdf) {
+        tabsBar.classList.add('hidden');
+        videoWrapper.classList.add('hidden');
+        pdfWrapper.classList.add('hidden');
+        return;
+      }
+
+      if (hasVideo && hasPdf) {
+        tabsBar.classList.remove('hidden');
+        if (!['video', 'pdf', 'both'].includes(state.mediaView)) {
+          state.mediaView = 'video';
+        }
+      } else {
+        tabsBar.classList.add('hidden');
+        state.mediaView = hasVideo ? 'video' : 'pdf';
+      }
+
+      const showVideo = hasVideo && (state.mediaView === 'video' || state.mediaView === 'both');
+      const showPdf = hasPdf && (state.mediaView === 'pdf' || state.mediaView === 'both');
+
+      videoWrapper.classList.toggle('hidden', !showVideo);
+      pdfWrapper.classList.toggle('hidden', !showPdf);
+
+      const activeTabCls = 'bg-white text-indigo-700 shadow-xs';
+      const idleTabCls = 'text-slate-600 hover:text-slate-900';
+
+      if (videoTab) {
+        videoTab.setAttribute('aria-selected', String(state.mediaView === 'video'));
+        videoTab.className = `min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+          state.mediaView === 'video' ? activeTabCls : idleTabCls
+        }`;
+      }
+      if (pdfTab) {
+        pdfTab.setAttribute('aria-selected', String(state.mediaView === 'pdf'));
+        pdfTab.className = `min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+          state.mediaView === 'pdf' ? activeTabCls : idleTabCls
+        }`;
+      }
+      if (bothTab) {
+        bothTab.setAttribute('aria-selected', String(state.mediaView === 'both'));
+        bothTab.className = `hidden sm:inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+          state.mediaView === 'both' ? activeTabCls : idleTabCls
+        }`;
+      }
+    }
 
     function renderQuizGate() {
       const container = document.getElementById('quiz-gate-container');
@@ -152,7 +221,7 @@
               Passed (${Math.round(Number(state.certificate.final_score))}%)
             </p>
             <a href="certificate.html?id=${encodeURIComponent(state.certificate.certificate_id)}"
-               class="block w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+               class="min-h-[44px] flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
               View &amp; Print Certificate
             </a>
           </div>
@@ -163,7 +232,7 @@
       if (!state.quiz) {
         container.innerHTML = `
           <button type="button" disabled
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-100 text-slate-400 text-sm font-semibold cursor-not-allowed">
+            class="min-h-[44px] w-full px-4 py-2.5 rounded-xl bg-slate-100 text-slate-400 text-sm font-semibold cursor-not-allowed">
             No Quiz Available Yet
           </button>
         `;
@@ -174,11 +243,11 @@
         container.innerHTML = `
           <button type="button" disabled
             title="Complete 100% of lessons to unlock the quiz"
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-sm font-semibold cursor-not-allowed">
+            class="min-h-[44px] w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-semibold cursor-not-allowed">
             &#128274; Proceed to Final Quiz (Locked at ${progress}%)
           </button>
           <p class="text-xs text-slate-500 text-center mt-2">
-            Complete 100% of lessons to unlock the final quiz.
+            Mark all lessons completed to reach 100% and unlock the final quiz.
           </p>
         `;
         return;
@@ -186,10 +255,10 @@
 
       container.innerHTML = `
         <a href="quiz.html?courseId=${encodeURIComponent(state.course.course_id)}"
-           class="block w-full text-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+           class="min-h-[44px] flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
           Proceed to Final Quiz &rarr;
         </a>
-        <p class="text-xs text-emerald-700 text-center mt-2 font-medium">
+        <p class="text-xs text-emerald-700 text-center mt-2 font-semibold">
           100% complete! Quiz unlocked (${escapeHtml(state.quiz.question_count)} questions).
         </p>
       `;
@@ -202,7 +271,7 @@
       document.getElementById('player-progress-label').textContent = `${progress}%`;
       const bar = document.getElementById('player-progress-bar');
       bar.style.width = `${progress}%`;
-      bar.className = `h-full transition-all duration-300 ${
+      bar.className = `h-full transition-all duration-300 rounded-full ${
         progress >= 100 ? 'bg-emerald-500' : 'bg-indigo-600'
       }`;
       document.getElementById('player-lesson-counts').textContent =
@@ -213,19 +282,21 @@
         .map((lesson) => {
           const isActive = lesson.lesson_id === state.activeLessonId;
           const activeClasses = isActive
-            ? 'border-indigo-500 bg-indigo-50/70 text-indigo-900'
+            ? 'border-indigo-500 bg-indigo-50/80 text-indigo-950 shadow-xs'
             : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700';
 
           const statusIcon = lesson.is_completed
-            ? '<span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center shrink-0">&#10003;</span>'
-            : `<span class="w-5 h-5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold flex items-center justify-center shrink-0">${escapeHtml(lesson.lesson_order)}</span>`;
+            ? '<span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center shrink-0">&#10003;</span>'
+            : `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(
+                lesson.lesson_order
+              )}</span>`;
 
           return `
             <li>
               <button type="button" data-select-lesson="${escapeHtml(lesson.lesson_id)}"
-                class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-sm transition ${activeClasses}">
+                class="min-h-[44px] w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-sm transition ${activeClasses}">
                 ${statusIcon}
-                <span class="font-medium line-clamp-2">${escapeHtml(lesson.title)}</span>
+                <span class="font-semibold line-clamp-2">${escapeHtml(lesson.title)}</span>
               </button>
             </li>
           `;
@@ -235,6 +306,7 @@
       listEl.querySelectorAll('[data-select-lesson]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.activeLessonId = Number(btn.getAttribute('data-select-lesson'));
+          state.mediaView = 'video';
           renderActiveLesson();
           renderProgressSidebar();
         });
@@ -245,9 +317,7 @@
 
     function renderActiveLesson() {
       const noLessonsEl = document.getElementById('no-lessons-state');
-      const videoWrapper = document.getElementById('video-wrapper');
       const videoIframe = document.getElementById('lesson-video-iframe');
-      const pdfWrapper = document.getElementById('pdf-wrapper');
       const pdfIframe = document.getElementById('lesson-pdf-iframe');
       const pdfExternal = document.getElementById('lesson-pdf-external');
       const markBtn = document.getElementById('mark-complete-btn');
@@ -256,8 +326,7 @@
 
       if (state.lessons.length === 0) {
         noLessonsEl.classList.remove('hidden');
-        videoWrapper.classList.add('hidden');
-        pdfWrapper.classList.add('hidden');
+        applyMediaTabVisibility(false, false);
         markBtn.classList.add('hidden');
         prevBtn.disabled = true;
         nextBtn.disabled = true;
@@ -271,40 +340,41 @@
       const lesson = currentIndex >= 0 ? state.lessons[currentIndex] : state.lessons[0];
       state.activeLessonId = lesson.lesson_id;
 
-      document.getElementById('active-lesson-order').textContent = `Lesson ${lesson.lesson_order}`;
+      document.getElementById('active-lesson-order').textContent = `Lesson ${lesson.lesson_order} of ${state.lessons.length}`;
       document.getElementById('active-lesson-title').textContent = lesson.title;
 
-      if (lesson.video_url) {
+      const hasVideo = Boolean(lesson.video_url);
+      const hasPdf = Boolean(lesson.pdf_url);
+
+      if (hasVideo) {
         if (videoIframe.src !== lesson.video_url) {
           videoIframe.src = lesson.video_url;
         }
-        videoWrapper.classList.remove('hidden');
       } else {
         videoIframe.src = '';
-        videoWrapper.classList.add('hidden');
       }
 
-      if (lesson.pdf_url) {
+      if (hasPdf) {
         if (pdfIframe.src !== lesson.pdf_url) {
           pdfIframe.src = lesson.pdf_url;
         }
         pdfExternal.href = lesson.pdf_url;
-        pdfWrapper.classList.remove('hidden');
       } else {
         pdfIframe.src = '';
-        pdfWrapper.classList.add('hidden');
       }
+
+      applyMediaTabVisibility(hasVideo, hasPdf);
 
       if (lesson.is_completed) {
         markBtn.disabled = true;
         markBtn.textContent = 'Completed ✓';
         markBtn.className =
-          'px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-800 cursor-default shrink-0';
+          'min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-default shrink-0';
       } else {
         markBtn.disabled = false;
         markBtn.textContent = 'Mark Lesson Completed';
         markBtn.className =
-          'px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition shrink-0';
+          'min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition shrink-0';
       }
 
       const idx = state.lessons.findIndex((l) => l.lesson_id === lesson.lesson_id);
@@ -323,7 +393,9 @@
 
       try {
         const result = await apiRequest(
-          `/enrollments/${encodeURIComponent(state.enrollment.enrollment_id)}/lessons/${encodeURIComponent(lesson.lesson_id)}/complete`,
+          `/enrollments/${encodeURIComponent(state.enrollment.enrollment_id)}/lessons/${encodeURIComponent(
+            lesson.lesson_id
+          )}/complete`,
           { method: 'POST' }
         );
 
@@ -352,6 +424,7 @@
         state = {
           ...result.data,
           activeLessonId: null,
+          mediaView: 'video',
         };
 
         document.title = `${state.course.title} — CourseHub Player`;
@@ -374,6 +447,7 @@
           const idx = state.lessons.findIndex((l) => l.lesson_id === state.activeLessonId);
           if (idx > 0) {
             state.activeLessonId = state.lessons[idx - 1].lesson_id;
+            state.mediaView = 'video';
             renderActiveLesson();
             renderProgressSidebar();
           }
@@ -382,8 +456,20 @@
           const idx = state.lessons.findIndex((l) => l.lesson_id === state.activeLessonId);
           if (idx >= 0 && idx < state.lessons.length - 1) {
             state.activeLessonId = state.lessons[idx + 1].lesson_id;
+            state.mediaView = 'video';
             renderActiveLesson();
             renderProgressSidebar();
+          }
+        });
+
+        ['video', 'pdf', 'both'].forEach((viewMode) => {
+          const tabBtn = document.getElementById(`media-tab-${viewMode}`);
+          if (tabBtn) {
+            tabBtn.addEventListener('click', () => {
+              state.mediaView = viewMode;
+              const current = state.lessons.find((l) => l.lesson_id === state.activeLessonId);
+              applyMediaTabVisibility(Boolean(current && current.video_url), Boolean(current && current.pdf_url));
+            });
           }
         });
 

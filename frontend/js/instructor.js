@@ -4,15 +4,20 @@
 
   let coursesCache = [];
   let lessonsCache = [];
+  let quizCache = { quiz: null, questions: [] };
+
+  const MODAL_IDS = ['edit-course-modal', 'lessons-modal', 'students-modal', 'quiz-modal'];
 
   function statusBadge(status) {
     const map = {
-      APPROVED: 'bg-emerald-100 text-emerald-700',
-      PENDING: 'bg-amber-100 text-amber-800',
-      REJECTED: 'bg-red-100 text-red-700',
+      APPROVED: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
+      PENDING: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',
+      REJECTED: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200',
     };
     const cls = map[status] || 'bg-slate-100 text-slate-700';
-    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${cls}">${escapeHtml(status)}</span>`;
+    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${cls}">${escapeHtml(
+      status
+    )}</span>`;
   }
 
   function openModal(id) {
@@ -29,13 +34,13 @@
     const listEl = document.getElementById('instructor-courses-list');
     const countEl = document.getElementById('instructor-course-count');
     if (countEl) {
-      countEl.textContent = `${courses.length} ${courses.length === 1 ? 'course' : 'courses'}`;
+      countEl.textContent = `${courses.length} ${courses.length === 1 ? 'Course' : 'Courses'}`;
     }
 
     if (courses.length === 0) {
       listEl.innerHTML = `
         <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">
-          You have not created any courses yet. Use the form above to submit your first course.
+          You have not created any courses yet. Submit your first course using the form above.
         </div>
       `;
       return;
@@ -44,42 +49,48 @@
     listEl.innerHTML = courses
       .map((course) => {
         return `
-          <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
+          <article class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-5">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100">
                   ${escapeHtml(course.category)}
                 </span>
                 ${statusBadge(course.status)}
               </div>
-              <h3 class="text-lg font-bold text-slate-900 mb-1">${escapeHtml(course.title)}</h3>
+              <h3 class="text-lg font-bold text-slate-900 mb-1.5 font-display">${escapeHtml(course.title)}</h3>
               <p class="text-sm text-slate-600 line-clamp-2 mb-4">${escapeHtml(course.description)}</p>
-              <div class="flex flex-wrap gap-4 text-xs text-slate-500">
-                <span><strong>${escapeHtml(course.lesson_count)}</strong> lessons</span>
-                <span><strong>${escapeHtml(course.enrolled_count)}</strong> enrolled</span>
-                <span>Quiz: <strong>${course.has_quiz ? 'Configured' : 'Not yet'}</strong></span>
+              <div class="flex flex-wrap gap-3 text-xs text-slate-600">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><strong>${escapeHtml(
+                  course.lesson_count
+                )}</strong> Lessons</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><strong>${escapeHtml(
+                  course.enrolled_count
+                )}</strong> Enrolled</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">Quiz: <strong>${
+                  course.has_quiz ? 'Configured' : 'Not set'
+                }</strong></span>
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-4 border-t border-slate-100">
               <button type="button" data-action="lessons" data-course-id="${escapeHtml(course.course_id)}"
-                class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
-                Manage Lessons
-              </button>
-              <button type="button" data-action="students" data-course-id="${escapeHtml(course.course_id)}"
-                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                Students (${escapeHtml(course.enrolled_count)})
+                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                Lessons
               </button>
               <button type="button" data-action="quiz" data-course-id="${escapeHtml(course.course_id)}"
-                class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
+                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
                 Quiz Builder
               </button>
+              <button type="button" data-action="students" data-course-id="${escapeHtml(course.course_id)}"
+                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                Students (${escapeHtml(course.enrolled_count)})
+              </button>
               <button type="button" data-action="edit" data-course-id="${escapeHtml(course.course_id)}"
-                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                Edit
+                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                Edit Info
               </button>
               <button type="button" data-action="delete" data-course-id="${escapeHtml(course.course_id)}"
-                class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition ml-auto">
+                class="col-span-2 sm:col-span-1 sm:ml-auto min-h-[40px] px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
                 Delete
               </button>
             </div>
@@ -99,13 +110,7 @@
         if (action === 'lessons') openLessonsModal(course);
         if (action === 'students') openStudentsModal(course);
         if (action === 'delete') handleDeleteCourse(course);
-        if (action === 'quiz') {
-          showAlert(
-            'instructor-alert',
-            `Quiz Builder for "${course.title}" will be activated in Increment 3.`,
-            'info'
-          );
-        }
+        if (action === 'quiz') openQuizModal(course);
       });
     });
   }
@@ -172,7 +177,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white">
           <div class="min-w-0">
             <p class="text-sm font-bold text-slate-900">
-              <span class="text-indigo-600">#${escapeHtml(lesson.lesson_order)}</span> ${escapeHtml(lesson.title)}
+              <span class="text-indigo-600 mr-1">#${escapeHtml(lesson.lesson_order)}</span> ${escapeHtml(lesson.title)}
             </p>
             <div class="flex flex-wrap gap-3 text-xs text-slate-500 mt-1">
               ${lesson.video_url ? `<span class="truncate max-w-xs">Video: ${escapeHtml(lesson.video_url)}</span>` : ''}
@@ -181,11 +186,11 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" data-edit-lesson="${escapeHtml(lesson.lesson_id)}"
-              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+              class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
               Edit
             </button>
             <button type="button" data-delete-lesson="${escapeHtml(lesson.lesson_id)}"
-              class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">
+              class="min-h-[38px] px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">
               Delete
             </button>
           </div>
@@ -267,8 +272,39 @@
         return;
       }
 
+      const mobileCards = students
+        .map((s) => {
+          const pct = Math.round(Number(s.progress_percent || 0));
+          return `
+            <div class="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/50">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-900 truncate">${escapeHtml(s.full_name)}</p>
+                  <p class="text-xs text-slate-500 truncate">${escapeHtml(s.email)}</p>
+                </div>
+                <span class="text-xs font-bold ${pct >= 100 ? 'text-emerald-600' : 'text-indigo-600'}">${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>Enrolled: ${escapeHtml(formatDate(s.enrolled_at))}</span>
+                <span>${
+                  s.certificate_id
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${escapeHtml(
+                        s.certificate_id
+                      )}</span>`
+                    : 'No certificate'
+                }</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
       body.innerHTML = `
-        <div class="overflow-x-auto">
+        <div class="md:hidden space-y-3">${mobileCards}</div>
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left text-sm border-collapse">
             <thead>
               <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
@@ -300,7 +336,9 @@
                       <td class="py-3 text-xs">
                         ${
                           s.certificate_id
-                            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${escapeHtml(s.certificate_id)} (${Math.round(Number(s.final_score))}%)</span>`
+                            ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${escapeHtml(
+                                s.certificate_id
+                              )} (${Math.round(Number(s.final_score))}%)</span>`
                             : '<span class="text-slate-400">Not issued</span>'
                         }
                       </td>
@@ -318,12 +356,141 @@
     }
   }
 
+  function renderQuizModalContent() {
+    const quiz = quizCache.quiz;
+    const questions = quizCache.questions || [];
+
+    const quizIdInput = document.getElementById('quiz-id');
+    const titleInput = document.getElementById('quiz-title-input');
+    const passingInput = document.getElementById('quiz-passing-input');
+    const saveSettingsBtn = document.getElementById('quiz-save-settings-btn');
+    const newBadge = document.getElementById('quiz-new-badge');
+    const addBtn = document.getElementById('quiz-add-question-btn');
+    const listEl = document.getElementById('quiz-questions-list');
+
+    if (quiz) {
+      quizIdInput.value = String(quiz.quiz_id);
+      titleInput.value = quiz.title;
+      passingInput.value = String(Math.round(Number(quiz.passing_score)));
+      saveSettingsBtn.classList.remove('hidden');
+      newBadge.classList.add('hidden');
+      addBtn.textContent = 'Add Question';
+    } else {
+      quizIdInput.value = '';
+      titleInput.value = '';
+      passingInput.value = '60';
+      saveSettingsBtn.classList.add('hidden');
+      newBadge.classList.remove('hidden');
+      addBtn.textContent = 'Create Quiz & Add Question';
+    }
+
+    if (questions.length === 0) {
+      listEl.innerHTML =
+        '<p class="text-sm text-slate-500 text-center py-6">No questions yet. Enter quiz settings and add your first MCQ question above.</p>';
+      return;
+    }
+
+    listEl.innerHTML = questions
+      .map((q, idx) => {
+        const opts = [
+          ['A', q.option_a],
+          ['B', q.option_b],
+          ['C', q.option_c],
+          ['D', q.option_d],
+        ];
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <p class="text-sm font-bold text-slate-900">
+                <span class="text-indigo-600">Q${idx + 1}.</span> ${escapeHtml(q.question_text)}
+              </p>
+              <button type="button" data-delete-question="${escapeHtml(q.question_id)}"
+                class="min-h-[36px] px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 shrink-0">
+                Delete
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              ${opts
+                .map(([key, text]) => {
+                  const isCorrect = key === q.correct_option;
+                  return `
+                    <div class="px-3 py-2 rounded-lg border ${
+                      isCorrect
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold'
+                        : 'border-slate-200 bg-slate-50 text-slate-700'
+                    }">
+                      <span>${key}.</span> ${escapeHtml(text)} ${isCorrect ? '&#10003;' : ''}
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    listEl.querySelectorAll('[data-delete-question]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const questionId = Number(btn.getAttribute('data-delete-question'));
+        const courseId = Number(document.getElementById('quiz-course-id').value);
+        if (!window.confirm('Delete this question?')) return;
+        hideAlert('quiz-modal-alert');
+        try {
+          await apiRequest(`/quizzes/questions/${encodeURIComponent(questionId)}`, {
+            method: 'DELETE',
+          });
+          await refreshQuizModal(courseId);
+        } catch (err) {
+          showAlert('quiz-modal-alert', err.message || 'Unable to delete question.');
+        }
+      });
+    });
+  }
+
+  async function refreshQuizModal(courseId) {
+    const result = await apiRequest(`/quizzes/course/${encodeURIComponent(courseId)}/manage`);
+    quizCache = result.data || { quiz: null, questions: [] };
+    renderQuizModalContent();
+  }
+
+  async function openQuizModal(course) {
+    hideAlert('quiz-modal-alert');
+    document.getElementById('quiz-course-id').value = String(course.course_id);
+    document.getElementById('quiz-modal-subtitle').textContent = course.title;
+    document.getElementById('quiz-questions-list').innerHTML =
+      '<p class="text-sm text-slate-500">Loading quiz...</p>';
+    openModal('quiz-modal');
+
+    try {
+      await refreshQuizModal(course.course_id);
+    } catch (err) {
+      showAlert('quiz-modal-alert', err.message || 'Unable to load quiz.');
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const user = requireAuth(['INSTRUCTOR']);
     if (!user) return;
 
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+    });
+
+    // Close modal on backdrop click or Escape key
+    MODAL_IDS.forEach((modalId) => {
+      const modalEl = document.getElementById(modalId);
+      if (modalEl) {
+        modalEl.addEventListener('click', (event) => {
+          if (event.target === modalEl) closeModal(modalId);
+        });
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        MODAL_IDS.forEach(closeModal);
+      }
     });
 
     document.getElementById('lesson-cancel-edit-btn').addEventListener('click', resetLessonForm);
@@ -410,6 +577,76 @@
         await loadMyCourses();
       } catch (err) {
         showAlert('lessons-modal-alert', err.message || 'Unable to save lesson.');
+      }
+    });
+
+    document.getElementById('quiz-settings-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      hideAlert('quiz-modal-alert');
+      const quizId = document.getElementById('quiz-id').value;
+      const courseId = Number(document.getElementById('quiz-course-id').value);
+      if (!quizId) return;
+
+      try {
+        await apiRequest(`/quizzes/${encodeURIComponent(quizId)}`, {
+          method: 'PUT',
+          body: {
+            title: document.getElementById('quiz-title-input').value.trim(),
+            passing_score: Number(document.getElementById('quiz-passing-input').value),
+          },
+        });
+        await refreshQuizModal(courseId);
+        showAlert('quiz-modal-alert', 'Quiz settings updated.', 'success');
+      } catch (err) {
+        showAlert('quiz-modal-alert', err.message || 'Unable to update quiz settings.');
+      }
+    });
+
+    document.getElementById('quiz-question-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      hideAlert('quiz-modal-alert');
+
+      const courseId = Number(document.getElementById('quiz-course-id').value);
+      const quizId = document.getElementById('quiz-id').value;
+
+      const questionPayload = {
+        question_text: document.getElementById('q-text').value.trim(),
+        option_a: document.getElementById('q-opt-a').value.trim(),
+        option_b: document.getElementById('q-opt-b').value.trim(),
+        option_c: document.getElementById('q-opt-c').value.trim(),
+        option_d: document.getElementById('q-opt-d').value.trim(),
+        correct_option: document.getElementById('q-correct').value,
+      };
+
+      try {
+        if (!quizId) {
+          const title = document.getElementById('quiz-title-input').value.trim();
+          const passingScore = Number(document.getElementById('quiz-passing-input').value);
+          if (title.length < 3) {
+            showAlert('quiz-modal-alert', 'Please enter a Quiz Title (at least 3 characters) above.');
+            return;
+          }
+          await apiRequest('/quizzes', {
+            method: 'POST',
+            body: {
+              course_id: courseId,
+              title,
+              passing_score: passingScore,
+              questions: [questionPayload],
+            },
+          });
+        } else {
+          await apiRequest(`/quizzes/${encodeURIComponent(quizId)}/questions`, {
+            method: 'POST',
+            body: questionPayload,
+          });
+        }
+
+        event.target.reset();
+        await refreshQuizModal(courseId);
+        await loadMyCourses();
+      } catch (err) {
+        showAlert('quiz-modal-alert', err.message || 'Unable to save question.');
       }
     });
 

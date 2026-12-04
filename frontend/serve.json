@@ -1,0 +1,17 @@
+{
+  "cleanUrls": false,
+  "directoryListing": false,
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/index", "destination": "/index.html" },
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/register", "destination": "/register.html" },
+    { "source": "/course", "destination": "/course.html" },
+    { "source": "/student-dashboard", "destination": "/student-dashboard.html" },
+    { "source": "/learn", "destination": "/learn.html" },
+    { "source": "/quiz", "destination": "/quiz.html" },
+    { "source": "/certificate", "destination": "/certificate.html" },
+    { "source": "/instructor-dashboard", "destination": "/instructor-dashboard.html" },
+    { "source": "/admin-dashboard", "destination": "/admin-dashboard.html" }
+  ]
+}

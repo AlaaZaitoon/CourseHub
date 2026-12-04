@@ -36,18 +36,8 @@
     return ROLE_DASHBOARDS[role] || 'index.html';
   }
 
-  async function redirectByRole(role) {
-    const target = getDashboardPathForRole(role);
-    try {
-      const probe = await fetch(target, { method: 'HEAD' });
-      if (probe.ok) {
-        window.location.href = target;
-        return;
-      }
-    } catch {
-      // Fallback safely if running via file:// or dashboard page is not created yet
-    }
-    window.location.href = 'index.html?welcome=1';
+  function redirectByRole(role) {
+    window.location.href = getDashboardPathForRole(role);
   }
 
   function logout() {
@@ -88,12 +78,23 @@
 
   function getRoleBadgeHtml(role) {
     const styles = {
-      ADMIN: 'bg-purple-100 text-purple-700',
-      INSTRUCTOR: 'bg-amber-100 text-amber-800',
-      STUDENT: 'bg-indigo-100 text-indigo-700',
+      ADMIN: 'bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-200',
+      INSTRUCTOR: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',
+      STUDENT: 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200',
     };
     const cls = styles[role] || 'bg-slate-100 text-slate-700';
-    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${cls}">${escapeHtml(role)}</span>`;
+    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${cls}">${escapeHtml(
+      role
+    )}</span>`;
+  }
+
+  function isCurrentPage(filename) {
+    const path = window.location.pathname.toLowerCase();
+    const base = filename.replace('.html', '');
+    if (filename === 'index.html' && (path === '/' || path.endsWith('/index') || path.endsWith('/index.html'))) {
+      return true;
+    }
+    return path.endsWith(`/${filename}`) || path.endsWith(`/${base}`);
   }
 
   function renderNavbar() {
@@ -102,50 +103,177 @@
 
     const user = getCurrentUser();
     const token = getToken();
+    const header = navContainer.closest('header');
+
+    // Remove any previously injected mobile menu panel before re-rendering
+    const existingPanel = document.getElementById('mobile-nav-panel');
+    if (existingPanel) {
+      existingPanel.remove();
+    }
+
+    const catalogActive = isCurrentPage('index.html');
+    const catalogLinkClass = catalogActive
+      ? 'text-indigo-600 bg-indigo-50/80'
+      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80';
 
     if (token && user) {
       const dashboardHref = getDashboardPathForRole(user.role);
       const dashboardLabel =
         user.role === 'ADMIN'
-          ? 'Admin Panel'
+          ? 'Admin Console'
           : user.role === 'INSTRUCTOR'
           ? 'Instructor Studio'
           : 'My Learning';
+      const dashboardActive = isCurrentPage(dashboardHref);
+      const dashboardLinkClass = dashboardActive
+        ? 'text-indigo-600 bg-indigo-50/80'
+        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/80';
 
       navContainer.innerHTML = `
-        <div class="flex flex-wrap items-center gap-3">
-          <a href="index.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Catalog</a>
-          <a id="nav-dashboard-link" href="${escapeHtml(dashboardHref)}" class="text-sm font-medium text-slate-700 hover:text-indigo-600 transition">${escapeHtml(dashboardLabel)}</a>
-          <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200">
-            <span class="text-sm font-medium text-slate-800">${escapeHtml(user.full_name)}</span>
+        <div class="hidden md:flex items-center gap-2">
+          <a href="index.html" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${catalogLinkClass}">
+            Catalog
+          </a>
+          <a id="nav-dashboard-link" href="${escapeHtml(dashboardHref)}" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${dashboardLinkClass}">
+            ${escapeHtml(dashboardLabel)}
+          </a>
+          <div class="flex items-center gap-2.5 pl-3 ml-1 border-l border-slate-200">
+            <div class="text-right leading-tight">
+              <p class="text-sm font-semibold text-slate-800 max-w-[160px] truncate">${escapeHtml(user.full_name)}</p>
+            </div>
             ${getRoleBadgeHtml(user.role)}
           </div>
-          <button id="logout-btn" type="button" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-            Logout
+          <button id="logout-btn" type="button" class="ml-1 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+            Sign Out
           </button>
         </div>
+
+        <button
+          id="mobile-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-panel"
+          aria-label="Toggle navigation menu"
+          class="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       `;
+
+      if (header) {
+        const mobilePanel = document.createElement('div');
+        mobilePanel.id = 'mobile-nav-panel';
+        mobilePanel.className =
+          'hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg';
+        mobilePanel.innerHTML = `
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(user.full_name)}</p>
+              <p class="text-xs text-slate-500 truncate">${escapeHtml(user.email || '')}</p>
+            </div>
+            ${getRoleBadgeHtml(user.role)}
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <a href="index.html" class="min-h-[44px] flex items-center px-3.5 rounded-xl text-sm font-semibold ${catalogLinkClass}">
+              Course Catalog
+            </a>
+            <a id="mobile-nav-dashboard-link" href="${escapeHtml(dashboardHref)}" class="min-h-[44px] flex items-center px-3.5 rounded-xl text-sm font-semibold ${dashboardLinkClass}">
+              ${escapeHtml(dashboardLabel)}
+            </a>
+            <button id="mobile-logout-btn" type="button" class="min-h-[44px] w-full text-left px-3.5 rounded-xl text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">
+              Sign Out
+            </button>
+          </div>
+        `;
+        header.appendChild(mobilePanel);
+      }
 
       const dashboardLink = document.getElementById('nav-dashboard-link');
       if (dashboardLink) {
-        dashboardLink.addEventListener('click', async (event) => {
+        dashboardLink.addEventListener('click', (event) => {
           event.preventDefault();
-          await redirectByRole(user.role);
+          redirectByRole(user.role);
+        });
+      }
+
+      const mobileDashboardLink = document.getElementById('mobile-nav-dashboard-link');
+      if (mobileDashboardLink) {
+        mobileDashboardLink.addEventListener('click', (event) => {
+          event.preventDefault();
+          redirectByRole(user.role);
         });
       }
 
       const logoutBtn = document.getElementById('logout-btn');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', logout);
-      }
+      if (logoutBtn) logoutBtn.addEventListener('click', logout);
+
+      const mobileLogoutBtn = document.getElementById('mobile-logout-btn');
+      if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', logout);
     } else {
+      const loginActive = isCurrentPage('login.html');
+      const registerActive = isCurrentPage('register.html');
+
       navContainer.innerHTML = `
-        <div class="flex items-center gap-3">
-          <a href="index.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Catalog</a>
-          <a href="login.html" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Login</a>
-          <a href="register.html" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">Get Started</a>
+        <div class="hidden md:flex items-center gap-2">
+          <a href="index.html" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${catalogLinkClass}">
+            Catalog
+          </a>
+          <a href="login.html" class="px-4 py-2 rounded-xl text-sm font-semibold transition ${
+            loginActive ? 'text-indigo-600 bg-indigo-50/80' : 'text-slate-700 hover:bg-slate-100'
+          }">
+            Sign In
+          </a>
+          <a href="register.html" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition ${
+            registerActive ? 'ring-2 ring-indigo-300' : ''
+          }">
+            Get Started
+          </a>
         </div>
+
+        <button
+          id="mobile-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-panel"
+          aria-label="Toggle navigation menu"
+          class="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       `;
+
+      if (header) {
+        const mobilePanel = document.createElement('div');
+        mobilePanel.id = 'mobile-nav-panel';
+        mobilePanel.className =
+          'hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg';
+        mobilePanel.innerHTML = `
+          <a href="index.html" class="min-h-[44px] flex items-center px-3.5 rounded-xl text-sm font-semibold ${catalogLinkClass}">
+            Course Catalog
+          </a>
+          <a href="login.html" class="min-h-[44px] flex items-center px-3.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            Sign In
+          </a>
+          <a href="register.html" class="min-h-[44px] flex items-center justify-center px-4 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">
+            Create Free Account
+          </a>
+        `;
+        header.appendChild(mobilePanel);
+      }
+    }
+
+    const toggleBtn = document.getElementById('mobile-nav-toggle');
+    const mobilePanel = document.getElementById('mobile-nav-panel');
+    if (toggleBtn && mobilePanel) {
+      toggleBtn.addEventListener('click', () => {
+        const isOpen = !mobilePanel.classList.contains('hidden');
+        mobilePanel.classList.toggle('hidden', isOpen);
+        toggleBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
     }
   }
 
@@ -173,7 +301,7 @@
       const password = passwordInput.value;
 
       if (!email || !password) {
-        showAlert('auth-alert', 'Please enter both email and password.');
+        showAlert('auth-alert', 'Please enter both your email address and password.');
         return;
       }
 
@@ -188,9 +316,9 @@
         });
 
         setAuthSession(result.data.token, result.data.user);
-        await redirectByRole(result.data.user.role);
+        redirectByRole(result.data.user.role);
       } catch (err) {
-        showAlert('auth-alert', err.message || 'Unable to sign in.');
+        showAlert('auth-alert', err.message || 'Unable to sign in. Please verify your credentials.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Sign In';
@@ -237,22 +365,25 @@
         });
 
         setAuthSession(result.data.token, result.data.user);
-        await redirectByRole(result.data.user.role);
+        redirectByRole(result.data.user.role);
       } catch (err) {
-        showAlert('auth-alert', err.message || 'Unable to create account.');
+        showAlert('auth-alert', err.message || 'Unable to create your account.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Create Account';
+        submitBtn.textContent = 'Create Free Account';
       }
     });
   }
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    renderNavbar();
-    await syncCurrentUser();
+  // CRITICAL: Bind login/register handlers synchronously before background session sync
+  document.addEventListener('DOMContentLoaded', () => {
     renderNavbar();
     initLoginPage();
     initRegisterPage();
+
+    if (getToken()) {
+      syncCurrentUser().then(() => renderNavbar());
+    }
   });
 
   window.CourseHubAuth = {

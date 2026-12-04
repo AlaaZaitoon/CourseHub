@@ -36,15 +36,28 @@
     if (!el) return;
 
     const palette = {
-      error: 'bg-red-50 border-red-200 text-red-700',
-      success: 'bg-emerald-50 border-emerald-200 text-emerald-700',
-      info: 'bg-blue-50 border-blue-200 text-blue-700',
-      warning: 'bg-amber-50 border-amber-200 text-amber-800',
+      error: 'bg-red-50 border-red-200 text-red-800',
+      success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+      info: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+      warning: 'bg-amber-50 border-amber-200 text-amber-900',
+    };
+
+    const labels = {
+      error: 'Error',
+      success: 'Success',
+      info: 'Notice',
+      warning: 'Attention',
     };
 
     const classes = palette[type] || palette.error;
-    el.className = `rounded-xl border px-4 py-3 text-sm font-medium ${classes}`;
-    el.textContent = message;
+    el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    el.className = `rounded-xl border px-4 py-3 text-sm font-medium flex items-start gap-2.5 shadow-xs ${classes}`;
+    el.innerHTML = `
+      <span class="font-bold shrink-0 uppercase text-xs tracking-wide mt-0.5">${escapeHtml(
+        labels[type] || 'Notice'
+      )}:</span>
+      <span class="flex-1 leading-relaxed">${escapeHtml(message)}</span>
+    `;
     el.classList.remove('hidden');
   }
 
@@ -64,18 +77,25 @@
       ...(options.headers || {}),
     };
 
-    if (token && !headers.Authorization) {
+    if (token && !headers.Authorization && !options.skipAuthClear) {
       headers.Authorization = `Bearer ${token}`;
     }
 
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      body:
-        options.body && typeof options.body !== 'string'
-          ? JSON.stringify(options.body)
-          : options.body,
-    });
+    let response;
+    try {
+      response = await fetch(url, {
+        ...options,
+        headers,
+        body:
+          options.body && typeof options.body !== 'string'
+            ? JSON.stringify(options.body)
+            : options.body,
+      });
+    } catch {
+      throw new Error(
+        `Unable to connect to the CourseHub API (${getApiBaseUrl()}). Please verify the backend server is running.`
+      );
+    }
 
     let payload = null;
     try {
@@ -85,7 +105,6 @@
     }
 
     if (!response.ok) {
-      // Clear stale token on 401 when request included an auth token
       if (response.status === 401 && token && !options.skipAuthClear) {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);

@@ -11,8 +11,8 @@
 
     if (!lessons || lessons.length === 0) {
       listEl.innerHTML = `
-        <li class="p-4 text-sm text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
-          Lessons have not been added to this course yet.
+        <li class="p-5 text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300 text-center">
+          Lessons have not been published for this course yet.
         </li>
       `;
       return;
@@ -21,14 +21,16 @@
     listEl.innerHTML = lessons
       .map(
         (lesson) => `
-        <li class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-white">
-          <div class="flex items-center gap-3.5">
-            <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0">
+        <li class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0">
               ${escapeHtml(lesson.lesson_order)}
             </span>
-            <span class="font-medium text-slate-800">${escapeHtml(lesson.title)}</span>
+            <span class="font-semibold text-slate-800 text-sm sm:text-base truncate">${escapeHtml(lesson.title)}</span>
           </div>
-          <span class="text-xs font-medium text-slate-400 shrink-0">Video / PDF</span>
+          <span class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shrink-0">
+            Video / PDF
+          </span>
         </li>
       `
       )
@@ -41,11 +43,11 @@
 
     if (!user) {
       ctaContainer.innerHTML = `
-        <a href="login.html" class="block w-full text-center px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">
-          Login as Student to Enroll
+        <a href="login.html" class="min-h-[44px] flex items-center justify-center w-full px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+          Sign In as Student to Enroll
         </a>
-        <p class="text-xs text-slate-500 text-center mt-2">
-          100% free access upon registration.
+        <p class="text-xs text-slate-500 text-center mt-2.5">
+          Free access upon registration—takes under 30 seconds.
         </p>
       `;
       return;
@@ -61,23 +63,24 @@
     }
 
     if (course.enrollment) {
+      const pct = Math.round(Number(course.enrollment.progress_percent || 0));
       ctaContainer.innerHTML = `
         <div class="mb-3 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-800 text-center">
-          Enrolled • Progress: ${escapeHtml(Math.round(Number(course.enrollment.progress_percent || 0)))}%
+          Already Enrolled &bull; Progress: ${escapeHtml(pct)}%
         </div>
-        <a href="learn.html?courseId=${encodeURIComponent(course.course_id)}" class="block w-full text-center px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
-          Continue Learning
+        <a href="learn.html?courseId=${encodeURIComponent(course.course_id)}" class="min-h-[44px] flex items-center justify-center w-full px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+          Continue Learning &rarr;
         </a>
       `;
       return;
     }
 
     ctaContainer.innerHTML = `
-      <button id="enroll-now-btn" type="button" class="w-full px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm transition">
+      <button id="enroll-now-btn" type="button" class="w-full min-h-[44px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
         Enroll in Course (Free)
       </button>
-      <p class="text-xs text-slate-500 text-center mt-2">
-        Includes all lessons, quiz &amp; certificate.
+      <p class="text-xs text-slate-500 text-center mt-2.5">
+        Includes all lessons, final quiz &amp; completion certificate.
       </p>
     `;
 
@@ -127,10 +130,10 @@
       const quizSummaryEl = document.getElementById('course-quiz-summary');
       if (quizSummaryEl) {
         quizSummaryEl.textContent = course.quiz
-          ? `${course.quiz.title} (${course.quiz.question_count} questions • Pass: ${Math.round(
+          ? `${course.quiz.title} (${course.quiz.question_count} questions, Pass: ${Math.round(
               Number(course.quiz.passing_score)
             )}%)`
-          : 'No final quiz attached yet';
+          : 'Completion tracking included';
       }
 
       renderSyllabus(course.lessons || []);

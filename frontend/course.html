@@ -4,92 +4,101 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Course Details — CourseHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white font-extrabold flex items-center justify-center shadow-sm">
           CH
         </div>
-        <span class="text-lg font-extrabold tracking-tight text-slate-900">CourseHub</span>
+        <span class="text-lg font-extrabold tracking-tight text-slate-900 font-display">CourseHub</span>
       </a>
       <nav id="navbar-actions" aria-label="Primary navigation"></nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <a href="index.html" class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 mb-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <a href="index.html" class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-indigo-600 hover:text-indigo-700 mb-4">
       &larr; Back to Course Catalog
     </a>
 
     <div id="course-alert" class="hidden mb-6"></div>
 
-    <div id="course-loading" class="bg-white rounded-2xl border border-slate-200 p-8 animate-pulse">
-      <div class="h-5 w-32 bg-slate-200 rounded-full mb-4"></div>
-      <div class="h-8 w-2/3 bg-slate-200 rounded mb-4"></div>
-      <div class="h-4 w-full bg-slate-100 rounded mb-2"></div>
+    <div id="course-loading" class="bg-white rounded-2xl border border-slate-200 p-8 animate-pulse space-y-4">
+      <div class="h-5 w-32 bg-slate-200 rounded-full"></div>
+      <div class="h-8 w-2/3 bg-slate-200 rounded"></div>
+      <div class="h-4 w-full bg-slate-100 rounded"></div>
       <div class="h-4 w-5/6 bg-slate-100 rounded"></div>
     </div>
 
-    <div id="course-content" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div id="course-content" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
       <!-- Left Main Info + Syllabus -->
-      <div class="lg:col-span-2 space-y-6">
-        <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-          <span id="course-category" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3"></span>
-          <h1 id="course-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3"></h1>
-          <p id="course-description" class="text-slate-600 leading-relaxed mb-6"></p>
+      <div class="lg:col-span-8 space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+          <span id="course-category" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100 mb-4"></span>
+          <h1 id="course-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-display mb-4"></h1>
+          <p id="course-description" class="text-slate-600 leading-relaxed max-w-3xl mb-6"></p>
 
-          <div class="flex flex-wrap gap-6 pt-5 border-t border-slate-100 text-sm text-slate-600">
-            <div>
-              <span class="text-xs uppercase tracking-wider text-slate-400 block">Instructor</span>
-              <span id="course-instructor" class="font-semibold text-slate-800"></span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-slate-100 text-sm">
+            <div class="bg-slate-50 rounded-xl p-3.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Instructor</span>
+              <span id="course-instructor" class="font-bold text-slate-800 mt-0.5 block"></span>
             </div>
-            <div>
-              <span class="text-xs uppercase tracking-wider text-slate-400 block">Published</span>
-              <span id="course-created" class="font-semibold text-slate-800"></span>
+            <div class="bg-slate-50 rounded-xl p-3.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Published</span>
+              <span id="course-created" class="font-bold text-slate-800 mt-0.5 block"></span>
             </div>
-            <div>
-              <span class="text-xs uppercase tracking-wider text-slate-400 block">Lessons</span>
-              <span id="course-lesson-count" class="font-semibold text-slate-800"></span>
+            <div class="bg-slate-50 rounded-xl p-3.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Curriculum</span>
+              <span class="font-bold text-slate-800 mt-0.5 block"><span id="course-lesson-count">0</span> Lessons</span>
             </div>
           </div>
         </section>
 
-        <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-          <h2 class="text-xl font-bold text-slate-900 mb-4">Course Syllabus</h2>
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+          <div class="mb-5">
+            <h2 class="text-xl font-bold text-slate-900 font-display">Course Syllabus</h2>
+            <p class="text-xs text-slate-500 mt-1">Complete all lessons in sequence to unlock the final quiz.</p>
+          </div>
           <ol id="lesson-syllabus" class="space-y-3"></ol>
         </section>
       </div>
 
       <!-- Right Sidebar CTA -->
-      <aside class="space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sticky top-24">
-          <div class="flex items-baseline justify-between mb-4">
-            <span class="text-2xl font-extrabold text-slate-900">Free</span>
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-              Approved Course
+      <aside class="lg:col-span-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm lg:sticky lg:top-24 space-y-5">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <span class="text-3xl font-extrabold text-slate-900 font-display">Free</span>
+              <span class="block text-xs text-slate-500">Full lifetime access</span>
+            </div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 ring-1 ring-inset ring-emerald-200 px-2.5 py-1 rounded-full">
+              Approved
             </span>
           </div>
 
-          <div class="space-y-3 text-sm text-slate-600 mb-6">
-            <div class="flex items-start gap-2">
-              <span class="text-indigo-600 font-bold">&#10003;</span>
-              <span>Ordered YouTube &amp; PDF lessons</span>
-            </div>
-            <div class="flex items-start gap-2">
-              <span class="text-indigo-600 font-bold">&#10003;</span>
-              <span>Automatic progress tracking</span>
-            </div>
-            <div class="flex items-start gap-2">
-              <span class="text-indigo-600 font-bold">&#10003;</span>
+          <ul class="space-y-3 text-sm text-slate-600">
+            <li class="flex items-start gap-2.5">
+              <span class="text-indigo-600 font-bold shrink-0">&#10003;</span>
+              <span>Ordered YouTube video lectures &amp; PDF notes</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-indigo-600 font-bold shrink-0">&#10003;</span>
+              <span>Automatic backend progress tracking</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-indigo-600 font-bold shrink-0">&#10003;</span>
               <span id="course-quiz-summary">Quiz &amp; digital certificate</span>
-            </div>
-          </div>
+            </li>
+          </ul>
 
-          <div id="enroll-cta-container"></div>
+          <div id="enroll-cta-container" class="pt-1"></div>
         </div>
       </aside>
     </div>

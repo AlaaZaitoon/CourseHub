@@ -98,3 +98,36 @@ CREATE INDEX IF NOT EXISTS idx_lessons_course_order    ON lessons (course_id, le
 CREATE INDEX IF NOT EXISTS idx_enrollments_student     ON enrollments (student_id);
 CREATE INDEX IF NOT EXISTS idx_enrollments_course      ON enrollments (course_id);
 CREATE INDEX IF NOT EXISTS idx_questions_quiz          ON questions (quiz_id);
+
+-- ============================================================================
+-- Security Hardening (Supabase RLS & PostgREST Lockdown)
+-- Backend connects via privileged PostgreSQL role; public anon/authenticated
+-- PostgREST roles have zero direct access to application tables.
+-- ============================================================================
+ALTER TABLE users           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE courses         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lessons         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE enrollments     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lesson_progress ENABLE ROW LEVEL SECURITY;
+ALTER TABLE quizzes         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE questions       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE certificates    ENABLE ROW LEVEL SECURITY;
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+        REVOKE ALL PRIVILEGES ON TABLE
+            users, courses, lessons, enrollments, lesson_progress, quizzes, questions, certificates
+            FROM anon;
+        REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM anon;
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+        REVOKE ALL PRIVILEGES ON TABLE
+            users, courses, lessons, enrollments, lesson_progress, quizzes, questions, certificates
+            FROM authenticated;
+        REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM authenticated;
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM authenticated;
+    END IF;
+END $$;

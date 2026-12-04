@@ -8,9 +8,9 @@
 
   function courseStatusBadge(status) {
     const styles = {
-      APPROVED: 'bg-emerald-100 text-emerald-700',
-      PENDING: 'bg-amber-100 text-amber-800',
-      REJECTED: 'bg-red-100 text-red-700',
+      APPROVED: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
+      PENDING: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',
+      REJECTED: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200',
     };
     return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
       styles[status] || 'bg-slate-100 text-slate-700'
@@ -41,8 +41,51 @@
       return;
     }
 
+    const mobileCards = filtered
+      .map(
+        (course) => `
+        <div class="p-4 border-b border-slate-100 last:border-b-0 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900">${escapeHtml(course.title)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(course.category)} &bull; ${escapeHtml(
+          formatDate(course.created_at)
+        )}</p>
+            </div>
+            ${courseStatusBadge(course.status)}
+          </div>
+          <p class="text-xs text-slate-600">
+            Instructor: <strong>${escapeHtml(course.instructor_name)}</strong> &bull;
+            ${escapeHtml(course.lesson_count)} lessons &bull; ${escapeHtml(course.enrolled_count)} enrolled
+          </p>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              data-moderate-course="${escapeHtml(course.course_id)}"
+              data-target-status="APPROVED"
+              ${course.status === 'APPROVED' ? 'disabled' : ''}
+              class="flex-1 min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-semibold transition"
+            >
+              Approve
+            </button>
+            <button
+              type="button"
+              data-moderate-course="${escapeHtml(course.course_id)}"
+              data-target-status="REJECTED"
+              ${course.status === 'REJECTED' ? 'disabled' : ''}
+              class="flex-1 min-h-[40px] px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white text-xs font-semibold transition"
+            >
+              Reject
+            </button>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+
     container.innerHTML = `
-      <div class="overflow-x-auto">
+      <div class="md:hidden">${mobileCards}</div>
+      <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left text-sm border-collapse">
           <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
             <tr>
@@ -57,17 +100,19 @@
             ${filtered
               .map(
                 (course) => `
-              <tr>
+              <tr class="hover:bg-slate-50/70 transition">
                 <td class="py-4 px-5">
                   <p class="font-bold text-slate-900">${escapeHtml(course.title)}</p>
-                  <p class="text-xs text-slate-500">${escapeHtml(course.category)} • ${escapeHtml(formatDate(course.created_at))}</p>
+                  <p class="text-xs text-slate-500">${escapeHtml(course.category)} &bull; ${escapeHtml(
+                  formatDate(course.created_at)
+                )}</p>
                 </td>
                 <td class="py-4 px-4">
                   <p class="font-medium text-slate-800">${escapeHtml(course.instructor_name)}</p>
                   <p class="text-xs text-slate-500">${escapeHtml(course.instructor_email)}</p>
                 </td>
                 <td class="py-4 px-4 text-xs text-slate-600">
-                  ${escapeHtml(course.lesson_count)} lessons • ${escapeHtml(course.enrolled_count)} enrolled
+                  ${escapeHtml(course.lesson_count)} lessons &bull; ${escapeHtml(course.enrolled_count)} enrolled
                 </td>
                 <td class="py-4 px-4">${courseStatusBadge(course.status)}</td>
                 <td class="py-4 px-5 text-right space-x-2 whitespace-nowrap">
@@ -76,7 +121,7 @@
                     data-moderate-course="${escapeHtml(course.course_id)}"
                     data-target-status="APPROVED"
                     ${course.status === 'APPROVED' ? 'disabled' : ''}
-                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-semibold transition"
+                    class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-semibold transition"
                   >
                     Approve
                   </button>
@@ -85,7 +130,7 @@
                     data-moderate-course="${escapeHtml(course.course_id)}"
                     data-target-status="REJECTED"
                     ${course.status === 'REJECTED' ? 'disabled' : ''}
-                    class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white text-xs font-semibold transition"
+                    class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white text-xs font-semibold transition"
                   >
                     Reject
                   </button>
@@ -130,8 +175,51 @@
       return;
     }
 
+    const mobileCards = filtered
+      .map((u) => {
+        const isSelf = currentAdmin && u.user_id === currentAdmin.user_id;
+        const statusBadge = u.is_active
+          ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200">Active</span>'
+          : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 ring-1 ring-inset ring-red-200">Deactivated</span>';
+
+        return `
+          <div class="p-4 border-b border-slate-100 last:border-b-0 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 truncate">${escapeHtml(u.full_name)}</p>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(u.email)}</p>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+              <span>Role: <strong>${escapeHtml(u.role)}</strong></span>
+              <span>Joined: ${escapeHtml(formatDate(u.created_at))}</span>
+            </div>
+            <div>
+              ${
+                isSelf
+                  ? '<span class="text-xs font-medium text-slate-400">Current Signed-In Admin</span>'
+                  : `<button
+                       type="button"
+                       data-toggle-user="${escapeHtml(u.user_id)}"
+                       class="w-full min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                         u.is_active
+                           ? 'bg-red-50 hover:bg-red-100 text-red-700'
+                           : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
+                       }"
+                     >
+                       ${u.is_active ? 'Deactivate Account' : 'Activate Account'}
+                     </button>`
+              }
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
     container.innerHTML = `
-      <div class="overflow-x-auto">
+      <div class="md:hidden">${mobileCards}</div>
+      <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left text-sm border-collapse">
           <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
             <tr>
@@ -147,17 +235,19 @@
               .map((u) => {
                 const isSelf = currentAdmin && u.user_id === currentAdmin.user_id;
                 const statusBadge = u.is_active
-                  ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span>'
-                  : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Deactivated</span>';
+                  ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200">Active</span>'
+                  : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 ring-1 ring-inset ring-red-200">Deactivated</span>';
 
                 return `
-                  <tr>
+                  <tr class="hover:bg-slate-50/70 transition">
                     <td class="py-4 px-5">
                       <p class="font-bold text-slate-900">${escapeHtml(u.full_name)}</p>
                       <p class="text-xs text-slate-500">${escapeHtml(u.email)}</p>
                     </td>
                     <td class="py-4 px-4">
-                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(u.role)}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(
+                        u.role
+                      )}</span>
                     </td>
                     <td class="py-4 px-4">${statusBadge}</td>
                     <td class="py-4 px-4 text-xs text-slate-500">${escapeHtml(formatDate(u.created_at))}</td>
@@ -168,7 +258,7 @@
                           : `<button
                                type="button"
                                data-toggle-user="${escapeHtml(u.user_id)}"
-                               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                               class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
                                  u.is_active
                                    ? 'bg-red-50 hover:bg-red-100 text-red-700'
                                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
@@ -231,12 +321,15 @@
       panelCourses.classList.toggle('hidden', !isCourses);
       panelUsers.classList.toggle('hidden', isCourses);
 
+      tabCoursesBtn.setAttribute('aria-selected', String(isCourses));
+      tabUsersBtn.setAttribute('aria-selected', String(!isCourses));
+
       tabCoursesBtn.className = isCourses
-        ? 'pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600'
-        : 'pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+        ? 'min-h-[44px] pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition'
+        : 'min-h-[44px] pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
       tabUsersBtn.className = !isCourses
-        ? 'pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600'
-        : 'pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+        ? 'min-h-[44px] pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition'
+        : 'min-h-[44px] pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
     }
 
     tabCoursesBtn.addEventListener('click', () => activate('courses'));
