@@ -1,0 +1,256 @@
+(function () {
+  const { apiRequest, escapeHtml, formatDate, showAlert, hideAlert } = window.CourseHubAPI;
+  const { requireAuth } = window.CourseHubAuth;
+
+  let currentAdmin = null;
+  let allCourses = [];
+  let allUsers = [];
+
+  function courseStatusBadge(status) {
+    const styles = {
+      APPROVED: 'bg-emerald-100 text-emerald-700',
+      PENDING: 'bg-amber-100 text-amber-800',
+      REJECTED: 'bg-red-100 text-red-700',
+    };
+    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+      styles[status] || 'bg-slate-100 text-slate-700'
+    }">${escapeHtml(status)}</span>`;
+  }
+
+  function updateStats() {
+    const pendingCount = allCourses.filter((c) => c.status === 'PENDING').length;
+    const approvedCount = allCourses.filter((c) => c.status === 'APPROVED').length;
+    const activeUsersCount = allUsers.filter((u) => u.is_active).length;
+
+    document.getElementById('admin-stat-pending').textContent = String(pendingCount);
+    document.getElementById('admin-stat-approved').textContent = String(approvedCount);
+    document.getElementById('admin-stat-users').textContent = String(allUsers.length);
+    document.getElementById('admin-stat-active').textContent = String(activeUsersCount);
+  }
+
+  function renderCoursesTable() {
+    const filter = document.getElementById('admin-course-filter').value;
+    const container = document.getElementById('admin-courses-container');
+
+    const filtered =
+      filter === 'ALL' ? allCourses : allCourses.filter((c) => c.status === filter);
+
+    if (filtered.length === 0) {
+      container.innerHTML =
+        '<p class="p-8 text-center text-sm text-slate-500">No courses match the selected filter.</p>';
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="py-3 px-5">Course</th>
+              <th class="py-3 px-4">Instructor</th>
+              <th class="py-3 px-4">Content</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-5 text-right">Moderation</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${filtered
+              .map(
+                (course) => `
+              <tr>
+                <td class="py-4 px-5">
+                  <p class="font-bold text-slate-900">${escapeHtml(course.title)}</p>
+                  <p class="text-xs text-slate-500">${escapeHtml(course.category)} • ${escapeHtml(formatDate(course.created_at))}</p>
+                </td>
+                <td class="py-4 px-4">
+                  <p class="font-medium text-slate-800">${escapeHtml(course.instructor_name)}</p>
+                  <p class="text-xs text-slate-500">${escapeHtml(course.instructor_email)}</p>
+                </td>
+                <td class="py-4 px-4 text-xs text-slate-600">
+                  ${escapeHtml(course.lesson_count)} lessons • ${escapeHtml(course.enrolled_count)} enrolled
+                </td>
+                <td class="py-4 px-4">${courseStatusBadge(course.status)}</td>
+                <td class="py-4 px-5 text-right space-x-2 whitespace-nowrap">
+                  <button
+                    type="button"
+                    data-moderate-course="${escapeHtml(course.course_id)}"
+                    data-target-status="APPROVED"
+                    ${course.status === 'APPROVED' ? 'disabled' : ''}
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-semibold transition"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    data-moderate-course="${escapeHtml(course.course_id)}"
+                    data-target-status="REJECTED"
+                    ${course.status === 'REJECTED' ? 'disabled' : ''}
+                    class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white text-xs font-semibold transition"
+                  >
+                    Reject
+                  </button>
+                </td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-moderate-course]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        hideAlert('admin-alert');
+        const courseId = Number(btn.getAttribute('data-moderate-course'));
+        const status = btn.getAttribute('data-target-status');
+        try {
+          await apiRequest(`/admin/courses/${encodeURIComponent(courseId)}/status`, {
+            method: 'PATCH',
+            body: { status },
+          });
+          await loadAdminData();
+          showAlert('admin-alert', `Course updated to ${status}.`, 'success');
+        } catch (err) {
+          showAlert('admin-alert', err.message || 'Could not update course status.');
+        }
+      });
+    });
+  }
+
+  function renderUsersTable() {
+    const filter = document.getElementById('admin-user-filter').value;
+    const container = document.getElementById('admin-users-container');
+
+    const filtered = filter === 'ALL' ? allUsers : allUsers.filter((u) => u.role === filter);
+
+    if (filtered.length === 0) {
+      container.innerHTML =
+        '<p class="p-8 text-center text-sm text-slate-500">No users match the selected role filter.</p>';
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="py-3 px-5">User</th>
+              <th class="py-3 px-4">Role</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4">Joined</th>
+              <th class="py-3 px-5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${filtered
+              .map((u) => {
+                const isSelf = currentAdmin && u.user_id === currentAdmin.user_id;
+                const statusBadge = u.is_active
+                  ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span>'
+                  : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Deactivated</span>';
+
+                return `
+                  <tr>
+                    <td class="py-4 px-5">
+                      <p class="font-bold text-slate-900">${escapeHtml(u.full_name)}</p>
+                      <p class="text-xs text-slate-500">${escapeHtml(u.email)}</p>
+                    </td>
+                    <td class="py-4 px-4">
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(u.role)}</span>
+                    </td>
+                    <td class="py-4 px-4">${statusBadge}</td>
+                    <td class="py-4 px-4 text-xs text-slate-500">${escapeHtml(formatDate(u.created_at))}</td>
+                    <td class="py-4 px-5 text-right">
+                      ${
+                        isSelf
+                          ? '<span class="text-xs font-medium text-slate-400">Current Admin</span>'
+                          : `<button
+                               type="button"
+                               data-toggle-user="${escapeHtml(u.user_id)}"
+                               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                                 u.is_active
+                                   ? 'bg-red-50 hover:bg-red-100 text-red-700'
+                                   : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
+                               }"
+                             >
+                               ${u.is_active ? 'Deactivate' : 'Activate'}
+                             </button>`
+                      }
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-toggle-user]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        hideAlert('admin-alert');
+        const userId = Number(btn.getAttribute('data-toggle-user'));
+        try {
+          const res = await apiRequest(`/admin/users/${encodeURIComponent(userId)}/toggle-status`, {
+            method: 'PATCH',
+          });
+          await loadAdminData();
+          showAlert('admin-alert', res.message || 'User status updated.', 'success');
+        } catch (err) {
+          showAlert('admin-alert', err.message || 'Unable to toggle user status.');
+        }
+      });
+    });
+  }
+
+  async function loadAdminData() {
+    try {
+      const [coursesRes, usersRes] = await Promise.all([
+        apiRequest('/admin/courses'),
+        apiRequest('/admin/users'),
+      ]);
+      allCourses = (coursesRes.data && coursesRes.data.courses) || [];
+      allUsers = (usersRes.data && usersRes.data.users) || [];
+      updateStats();
+      renderCoursesTable();
+      renderUsersTable();
+    } catch (err) {
+      showAlert('admin-alert', err.message || 'Unable to load admin console data.');
+    }
+  }
+
+  function setupTabs() {
+    const tabCoursesBtn = document.getElementById('tab-btn-courses');
+    const tabUsersBtn = document.getElementById('tab-btn-users');
+    const panelCourses = document.getElementById('tab-panel-courses');
+    const panelUsers = document.getElementById('tab-panel-users');
+
+    function activate(tab) {
+      const isCourses = tab === 'courses';
+      panelCourses.classList.toggle('hidden', !isCourses);
+      panelUsers.classList.toggle('hidden', isCourses);
+
+      tabCoursesBtn.className = isCourses
+        ? 'pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600'
+        : 'pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+      tabUsersBtn.className = !isCourses
+        ? 'pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600'
+        : 'pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+    }
+
+    tabCoursesBtn.addEventListener('click', () => activate('courses'));
+    tabUsersBtn.addEventListener('click', () => activate('users'));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    currentAdmin = requireAuth(['ADMIN']);
+    if (!currentAdmin) return;
+
+    setupTabs();
+    document.getElementById('admin-course-filter').addEventListener('change', renderCoursesTable);
+    document.getElementById('admin-user-filter').addEventListener('change', renderUsersTable);
+
+    loadAdminData();
+  });
+})();

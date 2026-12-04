@@ -1,10 +1,10 @@
 const { Pool } = require('pg');
 const env = require('../config/env');
 
-function resolveSslConfig(connectionString, isProduction) {
+function buildPoolConfig(connectionString, isProduction) {
   const lower = connectionString.toLowerCase();
   if (lower.includes('sslmode=disable')) {
-    return false;
+    return { connectionString, ssl: false };
   }
 
   const isCloudHost =
@@ -14,13 +14,28 @@ function resolveSslConfig(connectionString, isProduction) {
     lower.includes('render.com') ||
     lower.includes('sslmode=require');
 
-  return isCloudHost ? { rejectUnauthorized: false } : false;
+  if (!isCloudHost) {
+    return { connectionString, ssl: false };
+  }
+
+  // Strip sslmode from the URI so pg-connection-string does not override
+  // ssl: { rejectUnauthorized: false } with verify-full on managed poolers.
+  let sanitizedUrl = connectionString;
+  try {
+    const parsed = new URL(connectionString);
+    parsed.searchParams.delete('sslmode');
+    sanitizedUrl = parsed.toString();
+  } catch {
+    // Keep original string if URL parsing fails
+  }
+
+  return {
+    connectionString: sanitizedUrl,
+    ssl: { rejectUnauthorized: false },
+  };
 }
 
-const pool = new Pool({
-  connectionString: env.DATABASE_URL,
-  ssl: resolveSslConfig(env.DATABASE_URL, env.isProduction),
-});
+const pool = new Pool(buildPoolConfig(env.DATABASE_URL, env.isProduction));
 
 pool.on('error', (err) => {
   console.error('[DB Pool] Unexpected idle client error:', err.message);

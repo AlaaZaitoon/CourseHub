@@ -94,11 +94,7 @@
           });
           window.location.href = `learn.html?courseId=${encodeURIComponent(course.course_id)}`;
         } catch (err) {
-          const message =
-            err.status === 404
-              ? 'Enrollment & lesson player endpoints will be enabled in Increment 2.'
-              : err.message || 'Unable to enroll right now.';
-          showAlert('course-alert', message, err.status === 404 ? 'info' : 'error');
+          showAlert('course-alert', err.message || 'Unable to enroll right now.');
           enrollBtn.disabled = false;
           enrollBtn.textContent = 'Enroll in Course (Free)';
         }
