@@ -33,7 +33,7 @@ const SEED_COURSES = [
       {
         title: 'Introduction to Programming & Web Architecture',
         video_url: 'https://www.youtube.com/embed/zOjov-2OZ0E',
-        pdf_url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        pdf_url: 'https://pdfobject.com/pdf/sample-3pp.pdf',
         lesson_order: 1,
       },
       {
@@ -45,7 +45,7 @@ const SEED_COURSES = [
       {
         title: 'APIs, Python & Backend Problem Solving',
         video_url: 'https://www.youtube.com/embed/rfscVS0vtbw',
-        pdf_url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        pdf_url: 'https://pdfobject.com/pdf/sample-3pp.pdf',
         lesson_order: 3,
       },
     ],
@@ -112,7 +112,7 @@ const SEED_COURSES = [
       {
         title: 'APIs & Microservices in Enterprise Systems',
         video_url: 'https://www.youtube.com/embed/GZvSYJDk-us',
-        pdf_url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        pdf_url: 'https://pdfobject.com/pdf/sample-3pp.pdf',
         lesson_order: 2,
       },
       {
@@ -179,7 +179,7 @@ const SEED_COURSES = [
       {
         title: 'Data Analytics Pipeline Overview',
         video_url: 'https://www.youtube.com/embed/ua-CiDNNj30',
-        pdf_url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        pdf_url: 'https://pdfobject.com/pdf/sample-3pp.pdf',
         lesson_order: 1,
       },
       {

@@ -171,9 +171,9 @@ All seeded video URLs use real, publicly embeddable educational YouTube videos, 
    - **Category:** `Web Development`
    - **Status:** `APPROVED`
    - **Lessons (3 ordered lessons):**
-     1. `Introduction to Programming & Web Architecture` — Video: `https://www.youtube.com/embed/zOjov-2OZ0E` | PDF: `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf`
+     1. `Introduction to Programming & Web Architecture` — Video: `https://www.youtube.com/embed/zOjov-2OZ0E` | PDF: `https://pdfobject.com/pdf/sample-3pp.pdf`
      2. `Relational Databases & SQL Fundamentals` — Video: `https://www.youtube.com/embed/HXV3zeQKqGY` | PDF: `https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf`
-     3. `APIs, Python & Backend Problem Solving` — Video: `https://www.youtube.com/embed/rfscVS0vtbw` | PDF: `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf`
+     3. `APIs, Python & Backend Problem Solving` — Video: `https://www.youtube.com/embed/rfscVS0vtbw` | PDF: `https://pdfobject.com/pdf/sample-3pp.pdf`
    - **Quiz:** `"Web Engineering Final Assessment"` (`passing_score = 60`)
    - **Questions (5 MCQ questions with options A/B/C/D and `correct_option`)**
 
@@ -182,7 +182,7 @@ All seeded video URLs use real, publicly embeddable educational YouTube videos, 
    - **Status:** `APPROVED`
    - **Lessons (3 ordered lessons):**
      1. `Cloud Computing & Modern Infrastructure` — Video: `https://www.youtube.com/embed/M988_fsOSWo` | PDF: `https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf`
-     2. `APIs & Microservices in Enterprise Systems` — Video: `https://www.youtube.com/embed/GZvSYJDk-us` | PDF: `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf`
+     2. `APIs & Microservices in Enterprise Systems` — Video: `https://www.youtube.com/embed/GZvSYJDk-us` | PDF: `https://pdfobject.com/pdf/sample-3pp.pdf`
      3. `Cybersecurity & Data Governance Basics` — Video: `https://www.youtube.com/embed/inWWhr5tnEA` | PDF: `https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf`
    - **Quiz:** `"Digital Transformation Mastery Quiz"` (`passing_score = 70`)
    - **Questions (5 MCQ questions with options A/B/C/D and `correct_option`)**
@@ -191,6 +191,6 @@ All seeded video URLs use real, publicly embeddable educational YouTube videos, 
    - **Category:** `Data Science`
    - **Status:** `PENDING` *(excluded from public catalog; immediately available in Admin approval queue for moderation testing)*
    - **Lessons (2 ordered lessons):**
-     1. `Data Analytics Pipeline Overview` — Video: `https://www.youtube.com/embed/ua-CiDNNj30` | PDF: `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf`
+     1. `Data Analytics Pipeline Overview` — Video: `https://www.youtube.com/embed/ua-CiDNNj30` | PDF: `https://pdfobject.com/pdf/sample-3pp.pdf`
      2. `Applied Machine Learning Concepts` — Video: `https://www.youtube.com/embed/i_LwzRVP7bg` | PDF: `https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf`
    - **Quiz:** `"Data Analytics Readiness Check"` (`passing_score = 60`, 3 MCQ questions)

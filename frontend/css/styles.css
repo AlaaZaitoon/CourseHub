@@ -65,11 +65,19 @@ textarea:focus-visible {
   background-size: 18px 18px;
 }
 
+/* Fixed-Dimension Certificate Canvas (1000x707 A4 Landscape ratio) */
+.cert-fixed-sheet {
+  width: 1000px;
+  height: 707px;
+  box-sizing: border-box;
+  transform-origin: top left;
+}
+
 /* Printable Certificate Rules */
 @media print {
   @page {
-    size: landscape;
-    margin: 10mm;
+    size: A4 landscape;
+    margin: 0;
   }
 
   .no-print {
@@ -78,22 +86,38 @@ textarea:focus-visible {
 
   html,
   body {
+    width: 100% !important;
+    height: 100% !important;
     background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: hidden !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 
   #certificate-main {
-    max-width: 100% !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100vh !important;
     padding: 0 !important;
     margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #certificate-viewport {
+    width: 1000px !important;
+    height: 707px !important;
+    margin: 0 auto !important;
   }
 
   #certificate-sheet {
+    width: 1000px !important;
+    height: 707px !important;
+    transform: none !important;
     box-shadow: none !important;
-    border-radius: 0 !important;
     page-break-inside: avoid;
     break-inside: avoid;
   }
