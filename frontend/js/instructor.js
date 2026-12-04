@@ -8,6 +8,20 @@
 
   const MODAL_IDS = ['edit-course-modal', 'lessons-modal', 'students-modal', 'quiz-modal'];
 
+  function refreshUI(root) {
+    if (window.CourseHubUI) {
+      window.CourseHubUI.refreshIcons();
+      if (root) window.CourseHubUI.observeReveals(root);
+    }
+  }
+
+  async function askConfirmation(title, message, confirmLabel = 'Delete') {
+    if (window.CourseHubUI && typeof window.CourseHubUI.confirmAction === 'function') {
+      return window.CourseHubUI.confirmAction({ title, message, confirmLabel, tone: 'danger' });
+    }
+    return window.confirm(message);
+  }
+
   function statusBadge(status) {
     const map = {
       APPROVED: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
@@ -40,26 +54,26 @@
     if (courses.length === 0) {
       listEl.innerHTML = `
         <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">
-          You have not created any courses yet. Submit your first course using the form above.
+          No courses yet. Create your first course above.
         </div>
       `;
       return;
     }
 
     listEl.innerHTML = courses
-      .map((course) => {
+      .map((course, idx) => {
         return `
-          <article class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-5">
+          <article data-reveal data-reveal-delay="${Math.min(idx * 55, 220)}" class="ch-card bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between gap-5">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200">
                   ${escapeHtml(course.category)}
                 </span>
                 ${statusBadge(course.status)}
               </div>
               <h3 class="text-lg font-bold text-slate-900 mb-1.5 font-display">${escapeHtml(course.title)}</h3>
               <p class="text-sm text-slate-600 line-clamp-2 mb-4">${escapeHtml(course.description)}</p>
-              <div class="flex flex-wrap gap-3 text-xs text-slate-600">
+              <div class="flex flex-wrap gap-2.5 text-xs text-slate-600">
                 <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><strong>${escapeHtml(
                   course.lesson_count
                 )}</strong> Lessons</span>
@@ -67,31 +81,36 @@
                   course.enrolled_count
                 )}</strong> Enrolled</span>
                 <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">Quiz: <strong>${
-                  course.has_quiz ? 'Configured' : 'Not set'
+                  course.has_quiz ? 'Ready' : 'None'
                 }</strong></span>
               </div>
             </div>
 
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-4 border-t border-slate-100">
               <button type="button" data-action="lessons" data-course-id="${escapeHtml(course.course_id)}"
-                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
-                Lessons
+                class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition">
+                <i data-lucide="list-video" class="w-3.5 h-3.5"></i>
+                <span>Lessons</span>
               </button>
               <button type="button" data-action="quiz" data-course-id="${escapeHtml(course.course_id)}"
-                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
-                Quiz Builder
+                class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                <span>Quiz</span>
               </button>
               <button type="button" data-action="students" data-course-id="${escapeHtml(course.course_id)}"
-                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                Students (${escapeHtml(course.enrolled_count)})
+                class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                <span>Students (${escapeHtml(course.enrolled_count)})</span>
               </button>
               <button type="button" data-action="edit" data-course-id="${escapeHtml(course.course_id)}"
-                class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                Edit Info
+                class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Edit</span>
               </button>
               <button type="button" data-action="delete" data-course-id="${escapeHtml(course.course_id)}"
-                class="col-span-2 sm:col-span-1 sm:ml-auto min-h-[40px] px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
-                Delete
+                class="col-span-2 sm:col-span-1 sm:ml-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Delete</span>
               </button>
             </div>
           </article>
@@ -113,6 +132,8 @@
         if (action === 'quiz') openQuizModal(course);
       });
     });
+
+    refreshUI(listEl);
   }
 
   async function loadMyCourses() {
@@ -136,13 +157,17 @@
   }
 
   async function handleDeleteCourse(course) {
-    if (!window.confirm(`Delete "${course.title}" and all its lessons/enrollments?`)) {
-      return;
-    }
+    const confirmed = await askConfirmation(
+      'Delete Course',
+      `Delete "${course.title}" along with all lessons, enrollments, and quiz questions?`,
+      'Delete Course'
+    );
+    if (!confirmed) return;
+
     try {
       await apiRequest(`/courses/${encodeURIComponent(course.course_id)}`, { method: 'DELETE' });
       await loadMyCourses();
-      showAlert('instructor-alert', `Deleted "${course.title}".`, 'success');
+      if (window.showToast) window.showToast(`Deleted "${course.title}".`, 'success');
     } catch (err) {
       showAlert('instructor-alert', err.message || 'Could not delete course.');
     }
@@ -167,7 +192,7 @@
     const listEl = document.getElementById('lessons-modal-list');
     if (lessonsCache.length === 0) {
       listEl.innerHTML =
-        '<p class="text-sm text-slate-500 text-center py-6">No lessons yet. Add your first lesson above.</p>';
+        '<p class="text-sm text-slate-500 text-center py-6">No lessons yet. Add one above.</p>';
       return;
     }
 
@@ -177,7 +202,9 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white">
           <div class="min-w-0">
             <p class="text-sm font-bold text-slate-900">
-              <span class="text-indigo-600 mr-1">#${escapeHtml(lesson.lesson_order)}</span> ${escapeHtml(lesson.title)}
+              <span class="text-brand-600 mr-1">#${escapeHtml(lesson.lesson_order)}</span> ${escapeHtml(
+          lesson.title
+        )}
             </p>
             <div class="flex flex-wrap gap-3 text-xs text-slate-500 mt-1">
               ${lesson.video_url ? `<span class="truncate max-w-xs">Video: ${escapeHtml(lesson.video_url)}</span>` : ''}
@@ -218,14 +245,19 @@
     listEl.querySelectorAll('[data-delete-lesson]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const lessonId = Number(btn.getAttribute('data-delete-lesson'));
-        if (!window.confirm('Delete this lesson? Student progress percentages will be recalculated.')) {
-          return;
-        }
+        const confirmed = await askConfirmation(
+          'Delete Lesson',
+          'Remove this lesson? Enrolled student progress will recalculate automatically.',
+          'Delete Lesson'
+        );
+        if (!confirmed) return;
+
         hideAlert('lessons-modal-alert');
         try {
           await apiRequest(`/lessons/${encodeURIComponent(lessonId)}`, { method: 'DELETE' });
           await refreshLessonsModal(courseId);
           await loadMyCourses();
+          if (window.showToast) window.showToast('Lesson deleted.', 'success');
         } catch (err) {
           showAlert('lessons-modal-alert', err.message || 'Could not delete lesson.');
         }
@@ -259,7 +291,7 @@
     hideAlert('students-modal-alert');
     document.getElementById('students-modal-subtitle').textContent = course.title;
     const body = document.getElementById('students-modal-body');
-    body.innerHTML = '<p class="text-sm text-slate-500">Loading enrolled students...</p>';
+    body.innerHTML = '<p class="text-sm text-slate-500">Loading students...</p>';
     openModal('students-modal');
 
     try {
@@ -268,7 +300,7 @@
 
       if (students.length === 0) {
         body.innerHTML =
-          '<p class="text-sm text-slate-500 text-center py-6">No students enrolled in this course yet.</p>';
+          '<p class="text-sm text-slate-500 text-center py-6">No students enrolled yet.</p>';
         return;
       }
 
@@ -282,19 +314,19 @@
                   <p class="font-bold text-slate-900 truncate">${escapeHtml(s.full_name)}</p>
                   <p class="text-xs text-slate-500 truncate">${escapeHtml(s.email)}</p>
                 </div>
-                <span class="text-xs font-bold ${pct >= 100 ? 'text-emerald-600' : 'text-indigo-600'}">${pct}%</span>
+                <span class="text-xs font-bold ${pct >= 100 ? 'text-emerald-600' : 'text-brand-600'}">${pct}%</span>
               </div>
               <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                <div class="h-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width: ${pct}%"></div>
+                <div class="h-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-brand-500'}" style="width: ${pct}%"></div>
               </div>
               <div class="flex items-center justify-between text-xs text-slate-500">
-                <span>Enrolled: ${escapeHtml(formatDate(s.enrolled_at))}</span>
+                <span>${escapeHtml(formatDate(s.enrolled_at))}</span>
                 <span>${
                   s.certificate_id
                     ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${escapeHtml(
                         s.certificate_id
                       )}</span>`
-                    : 'No certificate'
+                    : 'In progress'
                 }</span>
               </div>
             </div>
@@ -327,7 +359,7 @@
                       <td class="py-3 pr-4 w-44">
                         <div class="flex items-center gap-2">
                           <div class="w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width: ${pct}%"></div>
+                            <div class="h-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-brand-500'}" style="width: ${pct}%"></div>
                           </div>
                           <span class="text-xs font-semibold text-slate-700">${pct}%</span>
                         </div>
@@ -386,7 +418,7 @@
 
     if (questions.length === 0) {
       listEl.innerHTML =
-        '<p class="text-sm text-slate-500 text-center py-6">No questions yet. Enter quiz settings and add your first MCQ question above.</p>';
+        '<p class="text-sm text-slate-500 text-center py-6">No questions yet. Add your first MCQ question above.</p>';
       return;
     }
 
@@ -402,7 +434,7 @@
           <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5">
             <div class="flex items-start justify-between gap-3">
               <p class="text-sm font-bold text-slate-900">
-                <span class="text-indigo-600">Q${idx + 1}.</span> ${escapeHtml(q.question_text)}
+                <span class="text-brand-600">Q${idx + 1}.</span> ${escapeHtml(q.question_text)}
               </p>
               <button type="button" data-delete-question="${escapeHtml(q.question_id)}"
                 class="min-h-[36px] px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 shrink-0">
@@ -434,13 +466,20 @@
       btn.addEventListener('click', async () => {
         const questionId = Number(btn.getAttribute('data-delete-question'));
         const courseId = Number(document.getElementById('quiz-course-id').value);
-        if (!window.confirm('Delete this question?')) return;
+        const confirmed = await askConfirmation(
+          'Delete Question',
+          'Remove this MCQ question from the quiz?',
+          'Delete Question'
+        );
+        if (!confirmed) return;
+
         hideAlert('quiz-modal-alert');
         try {
           await apiRequest(`/quizzes/questions/${encodeURIComponent(questionId)}`, {
             method: 'DELETE',
           });
           await refreshQuizModal(courseId);
+          if (window.showToast) window.showToast('Question deleted.', 'success');
         } catch (err) {
           showAlert('quiz-modal-alert', err.message || 'Unable to delete question.');
         }
@@ -477,7 +516,6 @@
       btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
     });
 
-    // Close modal on backdrop click or Escape key
     MODAL_IDS.forEach((modalId) => {
       const modalEl = document.getElementById(modalId);
       if (modalEl) {
@@ -514,16 +552,13 @@
         });
         event.target.reset();
         await loadMyCourses();
-        showAlert(
-          'instructor-alert',
-          'Course created with PENDING status. An Admin must approve it before students can enroll.',
-          'success'
-        );
+        if (window.showToast) window.showToast('Course submitted for Admin approval!', 'success');
       } catch (err) {
         showAlert('instructor-alert', err.message || 'Could not create course.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Submit Course for Approval';
+        submitBtn.innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Submit for Approval</span>';
+        refreshUI();
       }
     });
 
@@ -543,6 +578,7 @@
         });
         closeModal('edit-course-modal');
         await loadMyCourses();
+        if (window.showToast) window.showToast('Course updated.', 'success');
       } catch (err) {
         showAlert('edit-course-alert', err.message || 'Failed to update course.');
       }
@@ -575,6 +611,9 @@
         }
         await refreshLessonsModal(courseId);
         await loadMyCourses();
+        if (window.showToast) {
+          window.showToast(editLessonId ? 'Lesson updated.' : 'Lesson added!', 'success');
+        }
       } catch (err) {
         showAlert('lessons-modal-alert', err.message || 'Unable to save lesson.');
       }
@@ -596,7 +635,7 @@
           },
         });
         await refreshQuizModal(courseId);
-        showAlert('quiz-modal-alert', 'Quiz settings updated.', 'success');
+        if (window.showToast) window.showToast('Quiz settings saved.', 'success');
       } catch (err) {
         showAlert('quiz-modal-alert', err.message || 'Unable to update quiz settings.');
       }
@@ -623,7 +662,7 @@
           const title = document.getElementById('quiz-title-input').value.trim();
           const passingScore = Number(document.getElementById('quiz-passing-input').value);
           if (title.length < 3) {
-            showAlert('quiz-modal-alert', 'Please enter a Quiz Title (at least 3 characters) above.');
+            showAlert('quiz-modal-alert', 'Enter a Quiz Title (at least 3 characters) above.');
             return;
           }
           await apiRequest('/quizzes', {
@@ -645,6 +684,7 @@
         event.target.reset();
         await refreshQuizModal(courseId);
         await loadMyCourses();
+        if (window.showToast) window.showToast('Quiz saved!', 'success');
       } catch (err) {
         showAlert('quiz-modal-alert', err.message || 'Unable to save question.');
       }

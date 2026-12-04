@@ -22,6 +22,22 @@
     sheetEl.style.transform = `scale(${scale})`;
   }
 
+  async function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+
   async function loadCertificate() {
     const params = new URLSearchParams(window.location.search);
     const certId = params.get('id');
@@ -30,6 +46,7 @@
     const loadingEl = document.getElementById('cert-loading');
     const viewportEl = document.getElementById('certificate-viewport');
     const printBtn = document.getElementById('print-cert-btn');
+    const copyBtn = document.getElementById('copy-cert-link-btn');
 
     let endpoint = null;
     if (certId) {
@@ -58,11 +75,42 @@
       loadingEl.classList.add('hidden');
       viewportEl.classList.remove('hidden');
       printBtn.classList.remove('hidden');
+      if (copyBtn) copyBtn.classList.remove('hidden');
 
       fitCertificateToViewport();
       window.addEventListener('resize', fitCertificateToViewport);
 
       printBtn.addEventListener('click', () => window.print());
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          const verifyUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(
+            cert.certificate_id
+          )}`;
+          try {
+            await copyText(verifyUrl);
+            if (window.showToast) {
+              window.showToast('Verification link copied to clipboard', 'success');
+            }
+          } catch {
+            if (window.showToast) {
+              window.showToast('Unable to copy link automatically', 'error');
+            }
+          }
+        });
+      }
+
+      if (window.CourseHubUI && typeof window.CourseHubUI.refreshIcons === 'function') {
+        window.CourseHubUI.refreshIcons();
+      }
+
+      const celebratedKey = `ch_cert_confetti_${cert.certificate_id}`;
+      if (!sessionStorage.getItem(celebratedKey)) {
+        sessionStorage.setItem(celebratedKey, '1');
+        if (window.CourseHubUI && typeof window.CourseHubUI.celebrate === 'function') {
+          window.CourseHubUI.celebrate('certificate');
+        }
+      }
     } catch (err) {
       loadingEl.classList.add('hidden');
       showAlert('cert-alert', err.message || 'Unable to load certificate.');

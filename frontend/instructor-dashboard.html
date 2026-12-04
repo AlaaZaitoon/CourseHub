@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-theme.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="icon" type="image/png" href="assets/CourseHub.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -15,7 +17,7 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center gap-2.5">
-        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200/80 shadow-xs" />
+        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200 shadow-xs" />
         <span class="text-lg font-extrabold tracking-tight text-slate-900 font-display">CourseHub</span>
       </a>
       <nav id="navbar-actions" aria-label="Primary navigation"></nav>
@@ -23,24 +25,23 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">Instructor Studio</h1>
-        <p class="text-sm text-slate-500 mt-1">Create courses, organize lessons with YouTube &amp; PDF resources, build MCQ quizzes, and track student progress.</p>
-      </div>
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">Instructor Studio</h1>
+      <p class="text-sm text-slate-500 mt-1">Publish courses, add YouTube &amp; PDF lessons, build quizzes, and track student progress.</p>
     </div>
 
     <div id="instructor-alert" class="hidden"></div>
 
     <!-- Create Course Card -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-8 shadow-xs">
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
         <div>
-          <h2 class="text-lg font-bold text-slate-900 font-display">Create a New Course</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Submitted courses start in <strong>PENDING</strong> status until approved by an Administrator.</p>
+          <h2 class="text-lg font-bold text-slate-900 font-display">New Course</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Starts in <strong>PENDING</strong> status until approved by an Admin.</p>
         </div>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200">
-          Admin Review Required
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>Admin Review</span>
         </span>
       </div>
 
@@ -53,7 +54,7 @@
             required
             minlength="3"
             placeholder="e.g. Cloud Native Microservices"
-            class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 transition"
+            class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 transition"
           />
         </div>
         <div>
@@ -63,34 +64,34 @@
             type="text"
             required
             minlength="2"
-            placeholder="e.g. Web Development, Digital Transformation"
-            class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 transition"
+            placeholder="e.g. Web Development, AI"
+            class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 transition"
           />
         </div>
         <div class="md:col-span-2">
-          <label for="course-description" class="block text-sm font-semibold text-slate-700 mb-1.5">Course Overview</label>
+          <label for="course-description" class="block text-sm font-semibold text-slate-700 mb-1.5">Description</label>
           <textarea
             id="course-description"
             rows="3"
             required
             minlength="10"
-            placeholder="Summarize learning objectives and key skills students will gain..."
-            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 transition"
+            placeholder="Briefly summarize what students will learn..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 transition"
           ></textarea>
         </div>
         <div class="md:col-span-2 flex justify-end">
           <button
             id="create-course-btn"
             type="submit"
-            class="min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition"
+            class="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold shadow-sm transition"
           >
-            Submit Course for Approval
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Submit for Approval</span>
           </button>
         </div>
       </form>
     </section>
 
-    <!-- My Courses -->
     <section>
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-xl font-bold text-slate-900 font-display">My Courses</h2>
@@ -102,9 +103,9 @@
 
   <!-- Edit Course Modal -->
   <div id="edit-course-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-course-heading">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="ch-modal-panel bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
       <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
-        <h3 id="edit-course-heading" class="text-lg font-bold text-slate-900 font-display">Edit Course Details</h3>
+        <h3 id="edit-course-heading" class="text-lg font-bold text-slate-900 font-display">Edit Course</h3>
         <button type="button" data-close-modal="edit-course-modal" aria-label="Close modal" class="min-h-[40px] min-w-[40px] rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl font-bold">&times;</button>
       </div>
       <div class="p-6">
@@ -125,7 +126,7 @@
           </div>
           <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
             <button type="button" data-close-modal="edit-course-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-            <button type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Save Changes</button>
+            <button type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold">Save Changes</button>
           </div>
         </form>
       </div>
@@ -134,10 +135,10 @@
 
   <!-- Manage Lessons Modal -->
   <div id="lessons-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="lessons-modal-heading">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="ch-modal-panel bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
       <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between gap-4 z-10">
         <div class="min-w-0">
-          <h3 id="lessons-modal-heading" class="text-lg font-bold text-slate-900 font-display">Manage Course Lessons</h3>
+          <h3 id="lessons-modal-heading" class="text-lg font-bold text-slate-900 font-display">Manage Lessons</h3>
           <p id="lessons-modal-subtitle" class="text-xs text-slate-500 truncate"></p>
         </div>
         <button type="button" data-close-modal="lessons-modal" aria-label="Close modal" class="min-h-[40px] min-w-[40px] rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl font-bold shrink-0">&times;</button>
@@ -156,7 +157,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="sm:col-span-3">
               <label for="lesson-title" class="block text-xs font-semibold text-slate-700 mb-1">Lesson Title</label>
-              <input id="lesson-title" type="text" required minlength="2" placeholder="e.g. REST API Design Principles" class="w-full min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+              <input id="lesson-title" type="text" required minlength="2" placeholder="e.g. REST API Basics" class="w-full min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
             </div>
             <div>
               <label for="lesson-order" class="block text-xs font-semibold text-slate-700 mb-1">Order #</label>
@@ -165,17 +166,17 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="lesson-video-url" class="block text-xs font-semibold text-slate-700 mb-1">YouTube Video URL</label>
+              <label for="lesson-video-url" class="block text-xs font-semibold text-slate-700 mb-1">YouTube URL</label>
               <input id="lesson-video-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
             </div>
             <div>
-              <label for="lesson-pdf-url" class="block text-xs font-semibold text-slate-700 mb-1">PDF / Google Drive HTTPS URL</label>
+              <label for="lesson-pdf-url" class="block text-xs font-semibold text-slate-700 mb-1">PDF / Drive HTTPS URL</label>
               <input id="lesson-pdf-url" type="url" placeholder="https://drive.google.com/file/d/.../view" class="w-full min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
             </div>
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <p class="text-xs text-slate-500">Provide at least one YouTube URL or HTTPS document URL.</p>
-            <button id="lesson-submit-btn" type="submit" class="min-h-[40px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Add Lesson</button>
+            <p class="text-xs text-slate-500">Add a YouTube link, an HTTPS PDF link, or both.</p>
+            <button id="lesson-submit-btn" type="submit" class="min-h-[40px] px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold">Add Lesson</button>
           </div>
         </form>
 
@@ -186,10 +187,10 @@
 
   <!-- Enrolled Students Modal -->
   <div id="students-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="students-modal-heading">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto">
+    <div class="ch-modal-panel bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto">
       <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between gap-4 z-10">
         <div class="min-w-0">
-          <h3 id="students-modal-heading" class="text-lg font-bold text-slate-900 font-display">Enrolled Students &amp; Progress</h3>
+          <h3 id="students-modal-heading" class="text-lg font-bold text-slate-900 font-display">Enrolled Students</h3>
           <p id="students-modal-subtitle" class="text-xs text-slate-500 truncate"></p>
         </div>
         <button type="button" data-close-modal="students-modal" aria-label="Close modal" class="min-h-[40px] min-w-[40px] rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl font-bold shrink-0">&times;</button>
@@ -203,10 +204,10 @@
 
   <!-- Quiz Builder Modal -->
   <div id="quiz-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-heading">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="ch-modal-panel bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
       <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between gap-4 z-10">
         <div class="min-w-0">
-          <h3 id="quiz-modal-heading" class="text-lg font-bold text-slate-900 font-display">MCQ Quiz Builder</h3>
+          <h3 id="quiz-modal-heading" class="text-lg font-bold text-slate-900 font-display">Quiz Builder</h3>
           <p id="quiz-modal-subtitle" class="text-xs text-slate-500 truncate"></p>
         </div>
         <button type="button" data-close-modal="quiz-modal" aria-label="Close modal" class="min-h-[40px] min-w-[40px] rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl font-bold shrink-0">&times;</button>
@@ -228,7 +229,7 @@
             <input id="quiz-passing-input" type="number" min="1" max="100" value="60" required class="w-full min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
           </div>
           <div>
-            <button id="quiz-save-settings-btn" type="submit" class="hidden w-full min-h-[42px] px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+            <button id="quiz-save-settings-btn" type="submit" class="hidden w-full min-h-[42px] px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
               Update Settings
             </button>
             <span id="quiz-new-badge" class="block text-center px-3 py-2.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold">
@@ -238,10 +239,10 @@
         </form>
 
         <form id="quiz-question-form" class="bg-slate-50 rounded-xl border border-slate-200 p-4 mb-6 space-y-3">
-          <h4 class="text-sm font-bold text-slate-800">Add 4-Option MCQ Question</h4>
+          <h4 class="text-sm font-bold text-slate-800">Add MCQ Question</h4>
           <div>
-            <label for="q-text" class="block text-xs font-semibold text-slate-700 mb-1">Question Text</label>
-            <textarea id="q-text" rows="2" required minlength="3" placeholder="Enter your multiple-choice question..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+            <label for="q-text" class="block text-xs font-semibold text-slate-700 mb-1">Question</label>
+            <textarea id="q-text" rows="2" required minlength="3" placeholder="Enter question..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -271,7 +272,7 @@
                 <option value="D">D</option>
               </select>
             </div>
-            <button id="quiz-add-question-btn" type="submit" class="min-h-[40px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            <button id="quiz-add-question-btn" type="submit" class="min-h-[40px] px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold">
               Add Question
             </button>
           </div>
@@ -284,6 +285,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/ui-motion.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/instructor.js"></script>
 </body>

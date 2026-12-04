@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-theme.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="icon" type="image/png" href="assets/CourseHub.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -15,7 +17,7 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center gap-2.5">
-        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200/80 shadow-xs" />
+        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200 shadow-xs" />
         <span class="text-lg font-extrabold tracking-tight text-slate-900 font-display">CourseHub</span>
       </a>
       <nav id="navbar-actions" aria-label="Primary navigation"></nav>
@@ -23,8 +25,9 @@
   </header>
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-    <a href="index.html" class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-indigo-600 hover:text-indigo-700 mb-4">
-      &larr; Back to Course Catalog
+    <a href="index.html" class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-brand-600 hover:text-brand-700 mb-4">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      <span>Back to Catalog</span>
     </a>
 
     <div id="course-alert" class="hidden mb-6"></div>
@@ -37,14 +40,13 @@
     </div>
 
     <div id="course-content" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <!-- Left Main Info + Syllabus -->
       <div class="lg:col-span-8 space-y-6">
-        <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
-          <span id="course-category" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100 mb-4"></span>
-          <h1 id="course-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-display mb-4"></h1>
+        <section data-reveal class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+          <span id="course-category" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 mb-4"></span>
+          <h1 id="course-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-display mb-3"></h1>
           <p id="course-description" class="text-slate-600 leading-relaxed max-w-3xl mb-6"></p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-slate-100 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-5 border-t border-slate-100 text-sm">
             <div class="bg-slate-50 rounded-xl p-3.5">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Instructor</span>
               <span id="course-instructor" class="font-bold text-slate-800 mt-0.5 block"></span>
@@ -60,22 +62,21 @@
           </div>
         </section>
 
-        <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+        <section data-reveal class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
           <div class="mb-5">
-            <h2 class="text-xl font-bold text-slate-900 font-display">Course Syllabus</h2>
-            <p class="text-xs text-slate-500 mt-1">Complete all lessons in sequence to unlock the final quiz.</p>
+            <h2 class="text-xl font-bold text-slate-900 font-display">Syllabus</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Complete all lessons to unlock the final quiz.</p>
           </div>
           <ol id="lesson-syllabus" class="space-y-3"></ol>
         </section>
       </div>
 
-      <!-- Right Sidebar CTA -->
       <aside class="lg:col-span-4">
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm lg:sticky lg:top-24 space-y-5">
+        <div data-reveal class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm lg:sticky lg:top-24 space-y-5">
           <div class="flex items-center justify-between pb-4 border-b border-slate-100">
             <div>
               <span class="text-3xl font-extrabold text-slate-900 font-display">Free</span>
-              <span class="block text-xs text-slate-500">Full lifetime access</span>
+              <span class="block text-xs text-slate-500">Full open access</span>
             </div>
             <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 ring-1 ring-inset ring-emerald-200 px-2.5 py-1 rounded-full">
               Approved
@@ -83,16 +84,16 @@
           </div>
 
           <ul class="space-y-3 text-sm text-slate-600">
-            <li class="flex items-start gap-2.5">
-              <span class="text-indigo-600 font-bold shrink-0">&#10003;</span>
-              <span>Ordered YouTube video lectures &amp; PDF notes</span>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="video" class="w-4 h-4 text-brand-500 shrink-0"></i>
+              <span>Video lectures &amp; PDF notes</span>
             </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-indigo-600 font-bold shrink-0">&#10003;</span>
-              <span>Automatic backend progress tracking</span>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-500 shrink-0"></i>
+              <span>Live progress tracking</span>
             </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-indigo-600 font-bold shrink-0">&#10003;</span>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="award" class="w-4 h-4 text-emerald-600 shrink-0"></i>
               <span id="course-quiz-summary">Quiz &amp; digital certificate</span>
             </li>
           </ul>
@@ -105,6 +106,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/ui-motion.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/course-detail.js"></script>
 </body>

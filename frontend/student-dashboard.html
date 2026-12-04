@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-theme.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="icon" type="image/png" href="assets/CourseHub.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -15,7 +17,7 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center gap-2.5">
-        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200/80 shadow-xs" />
+        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200 shadow-xs" />
         <span class="text-lg font-extrabold tracking-tight text-slate-900 font-display">CourseHub</span>
       </a>
       <nav id="navbar-actions" aria-label="Primary navigation"></nav>
@@ -25,36 +27,42 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">My Learning Workspace</h1>
-        <p class="text-sm text-slate-500 mt-1">Resume your courses, monitor completion progress, and access earned certificates.</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">My Learning</h1>
+        <p class="text-sm text-slate-500 mt-1">Track course progress, pass quizzes, and print certificates.</p>
       </div>
-      <a href="index.html" class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
-        Browse Approved Catalog
+      <a href="index.html" class="ch-btn min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold shadow-sm transition shrink-0">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        <span>Browse Catalog</span>
       </a>
     </div>
 
-    <!-- Summary KPIs -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Learning statistics">
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex items-center justify-between">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Enrolled Courses</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Enrolled</p>
           <p id="stat-enrolled" class="text-3xl font-extrabold text-slate-900 mt-1 font-display">0</p>
         </div>
-        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg" aria-hidden="true">&#128218;</div>
+        <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-500 flex items-center justify-center" aria-hidden="true">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex items-center justify-between">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">100% Completed</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Completed</p>
           <p id="stat-completed" class="text-3xl font-extrabold text-emerald-600 mt-1 font-display">0</p>
         </div>
-        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg" aria-hidden="true">&#10003;</div>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Certificates Earned</p>
-          <p id="stat-certificates" class="text-3xl font-extrabold text-indigo-600 mt-1 font-display">0</p>
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center" aria-hidden="true">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
         </div>
-        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg" aria-hidden="true">&#127942;</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Certificates</p>
+          <p id="stat-certificates" class="text-3xl font-extrabold text-brand-600 mt-1 font-display">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center" aria-hidden="true">
+          <i data-lucide="award" class="w-5 h-5"></i>
+        </div>
       </div>
     </section>
 
@@ -67,6 +75,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/ui-motion.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/student.js"></script>
 </body>

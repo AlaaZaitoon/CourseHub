@@ -6,6 +6,12 @@
   let allCourses = [];
   let allUsers = [];
 
+  function refreshIcons() {
+    if (window.CourseHubUI && typeof window.CourseHubUI.refreshIcons === 'function') {
+      window.CourseHubUI.refreshIcons();
+    }
+  }
+
   function courseStatusBadge(status) {
     const styles = {
       APPROVED: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
@@ -22,10 +28,22 @@
     const approvedCount = allCourses.filter((c) => c.status === 'APPROVED').length;
     const activeUsersCount = allUsers.filter((u) => u.is_active).length;
 
-    document.getElementById('admin-stat-pending').textContent = String(pendingCount);
-    document.getElementById('admin-stat-approved').textContent = String(approvedCount);
-    document.getElementById('admin-stat-users').textContent = String(allUsers.length);
-    document.getElementById('admin-stat-active').textContent = String(activeUsersCount);
+    const pEl = document.getElementById('admin-stat-pending');
+    const aEl = document.getElementById('admin-stat-approved');
+    const uEl = document.getElementById('admin-stat-users');
+    const actEl = document.getElementById('admin-stat-active');
+
+    if (window.CourseHubUI && typeof window.CourseHubUI.animateCount === 'function') {
+      window.CourseHubUI.animateCount(pEl, pendingCount);
+      window.CourseHubUI.animateCount(aEl, approvedCount);
+      window.CourseHubUI.animateCount(uEl, allUsers.length);
+      window.CourseHubUI.animateCount(actEl, activeUsersCount);
+    } else {
+      pEl.textContent = String(pendingCount);
+      aEl.textContent = String(approvedCount);
+      uEl.textContent = String(allUsers.length);
+      actEl.textContent = String(activeUsersCount);
+    }
   }
 
   function renderCoursesTable() {
@@ -37,7 +55,7 @@
 
     if (filtered.length === 0) {
       container.innerHTML =
-        '<p class="p-8 text-center text-sm text-slate-500">No courses match the selected filter.</p>';
+        '<p class="p-8 text-center text-sm text-slate-500">No courses match this filter.</p>';
       return;
     }
 
@@ -55,7 +73,7 @@
             ${courseStatusBadge(course.status)}
           </div>
           <p class="text-xs text-slate-600">
-            Instructor: <strong>${escapeHtml(course.instructor_name)}</strong> &bull;
+            <strong>${escapeHtml(course.instructor_name)}</strong> &bull;
             ${escapeHtml(course.lesson_count)} lessons &bull; ${escapeHtml(course.enrolled_count)} enrolled
           </p>
           <div class="flex gap-2">
@@ -91,7 +109,7 @@
             <tr>
               <th class="py-3 px-5">Course</th>
               <th class="py-3 px-4">Instructor</th>
-              <th class="py-3 px-4">Content</th>
+              <th class="py-3 px-4">Stats</th>
               <th class="py-3 px-4">Status</th>
               <th class="py-3 px-5 text-right">Moderation</th>
             </tr>
@@ -155,12 +173,19 @@
             body: { status },
           });
           await loadAdminData();
-          showAlert('admin-alert', `Course updated to ${status}.`, 'success');
+          if (window.showToast) {
+            window.showToast(
+              `Course ${status === 'APPROVED' ? 'approved' : 'rejected'}.`,
+              status === 'APPROVED' ? 'success' : 'warning'
+            );
+          }
         } catch (err) {
           showAlert('admin-alert', err.message || 'Could not update course status.');
         }
       });
     });
+
+    refreshIcons();
   }
 
   function renderUsersTable() {
@@ -171,7 +196,7 @@
 
     if (filtered.length === 0) {
       container.innerHTML =
-        '<p class="p-8 text-center text-sm text-slate-500">No users match the selected role filter.</p>';
+        '<p class="p-8 text-center text-sm text-slate-500">No users match this role filter.</p>';
       return;
     }
 
@@ -198,7 +223,7 @@
             <div>
               ${
                 isSelf
-                  ? '<span class="text-xs font-medium text-slate-400">Current Signed-In Admin</span>'
+                  ? '<span class="text-xs font-medium text-slate-400">Current Admin</span>'
                   : `<button
                        type="button"
                        data-toggle-user="${escapeHtml(u.user_id)}"
@@ -208,7 +233,7 @@
                            : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
                        }"
                      >
-                       ${u.is_active ? 'Deactivate Account' : 'Activate Account'}
+                       ${u.is_active ? 'Deactivate' : 'Activate'}
                      </button>`
               }
             </div>
@@ -286,12 +311,16 @@
             method: 'PATCH',
           });
           await loadAdminData();
-          showAlert('admin-alert', res.message || 'User status updated.', 'success');
+          if (window.showToast) {
+            window.showToast(res.message || 'User status updated.', 'success');
+          }
         } catch (err) {
           showAlert('admin-alert', err.message || 'Unable to toggle user status.');
         }
       });
     });
+
+    refreshIcons();
   }
 
   async function loadAdminData() {
@@ -325,11 +354,11 @@
       tabUsersBtn.setAttribute('aria-selected', String(!isCourses));
 
       tabCoursesBtn.className = isCourses
-        ? 'min-h-[44px] pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition'
-        : 'min-h-[44px] pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+        ? 'min-h-[44px] inline-flex items-center gap-2 pb-3 text-sm font-bold border-b-2 border-brand-500 text-brand-600 transition'
+        : 'min-h-[44px] inline-flex items-center gap-2 pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
       tabUsersBtn.className = !isCourses
-        ? 'min-h-[44px] pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition'
-        : 'min-h-[44px] pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+        ? 'min-h-[44px] inline-flex items-center gap-2 pb-3 text-sm font-bold border-b-2 border-brand-500 text-brand-600 transition'
+        : 'min-h-[44px] inline-flex items-center gap-2 pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
     }
 
     tabCoursesBtn.addEventListener('click', () => activate('courses'));

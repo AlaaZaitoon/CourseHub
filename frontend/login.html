@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-theme.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="icon" type="image/png" href="assets/CourseHub.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -15,7 +17,7 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center gap-2.5">
-        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200/80 shadow-xs" />
+        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200 shadow-xs" />
         <span class="text-lg font-extrabold tracking-tight text-slate-900 font-display">CourseHub</span>
       </a>
       <nav id="navbar-actions" aria-label="Primary navigation"></nav>
@@ -23,31 +25,30 @@
   </header>
 
   <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 sm:py-16">
-    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden">
-      <!-- Left Info Panel (Desktop) -->
-      <aside class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white p-8">
+    <div data-reveal class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+      <aside class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-hero-navy text-white p-8">
         <div>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/15 text-indigo-100 mb-6">
-            CourseHub Workspace
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/20 border border-brand-400/30 text-brand-100 mb-6">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            Role-Based Access
           </span>
           <h2 class="text-2xl font-extrabold leading-snug font-display mb-3">
-            Continue your learning or teaching journey
+            Your Learning &amp; Teaching Workspace
           </h2>
-          <p class="text-sm text-indigo-100/85 leading-relaxed">
-            Sign in with your role account to access enrolled courses, track lesson completion, build MCQ assessments, or moderate platform content.
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Access enrolled courses, track progress, build quizzes, or moderate submissions.
           </p>
         </div>
-        <div class="text-xs text-indigo-200/80 pt-6 border-t border-white/15 space-y-1">
-          <p>Horus University (HUE) &bull; Digital Transformation Platform</p>
+        <div class="text-xs text-slate-300/85 pt-6 border-t border-white/15 space-y-1">
+          <p>Horus University (HUE) &bull; CourseHub</p>
           <p>Lecturer: Dr. Warda Mohammed &bull; TA: Eng. Aml Sabry</p>
         </div>
       </aside>
 
-      <!-- Right Form Panel -->
       <section class="lg:col-span-7 p-6 sm:p-10">
         <div class="mb-6">
           <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">Welcome back</h1>
-          <p class="text-sm text-slate-500 mt-1">Sign in to open your CourseHub dashboard.</p>
+          <p class="text-sm text-slate-500 mt-1">Sign in to continue to your dashboard.</p>
         </div>
 
         <div id="auth-alert" class="hidden mb-5"></div>
@@ -62,27 +63,38 @@
               required
               autocomplete="email"
               placeholder="you@example.com"
-              class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 transition"
+              class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 transition"
             />
           </div>
 
           <div>
             <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              autocomplete="current-password"
-              placeholder="Enter your password"
-              class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 transition"
-            />
+            <div class="relative">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                class="w-full min-h-[44px] rounded-xl border border-slate-300 pl-4 pr-11 py-2.5 text-sm focus:border-brand-500 transition"
+              />
+              <button
+                type="button"
+                data-toggle-password="password"
+                aria-label="Show password"
+                aria-pressed="false"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition"
+              >
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
 
           <button
             id="login-submit-btn"
             type="submit"
-            class="w-full min-h-[44px] py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition"
+            class="w-full min-h-[44px] py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition"
           >
             Sign In
           </button>
@@ -90,20 +102,19 @@
 
         <p class="text-sm text-center text-slate-600 mt-6">
           New to CourseHub?
-          <a href="register.html" class="font-semibold text-indigo-600 hover:text-indigo-700">Create a free account</a>
+          <a href="register.html" class="font-semibold text-brand-600 hover:text-brand-700">Create a free account</a>
         </p>
 
-        <!-- Demo Quick-Fill Helper -->
         <div class="mt-6 pt-5 border-t border-slate-100">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-            Demo Accounts (Quick Fill)
+            Quick Fill Demo Accounts
           </p>
           <div class="grid grid-cols-3 gap-2">
             <button
               type="button"
               data-demo-email="student@coursehub.com"
               data-demo-password="Student@123"
-              class="min-h-[44px] px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition"
+              class="min-h-[44px] px-2.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition"
             >
               Student
             </button>
@@ -119,7 +130,7 @@
               type="button"
               data-demo-email="admin@coursehub.com"
               data-demo-password="Admin@123"
-              class="min-h-[44px] px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition"
+              class="min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition"
             >
               Admin
             </button>
@@ -131,6 +142,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/ui-motion.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>

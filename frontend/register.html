@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-theme.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="icon" type="image/png" href="assets/CourseHub.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -15,7 +17,7 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center gap-2.5">
-        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200/80 shadow-xs" />
+        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200 shadow-xs" />
         <span class="text-lg font-extrabold tracking-tight text-slate-900 font-display">CourseHub</span>
       </a>
       <nav id="navbar-actions" aria-label="Primary navigation"></nav>
@@ -23,42 +25,41 @@
   </header>
 
   <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 sm:py-16">
-    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden">
-      <!-- Left Info Panel (Desktop) -->
-      <aside class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white p-8">
+    <div data-reveal class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+      <aside class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-hero-navy text-white p-8">
         <div>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/15 text-indigo-100 mb-6">
-            Free Registration
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/20 border border-brand-400/30 text-brand-100 mb-6">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            Free Access
           </span>
           <h2 class="text-2xl font-extrabold leading-snug font-display mb-3">
-            Start learning or sharing knowledge today
+            Start learning or teaching today
           </h2>
-          <ul class="space-y-3 text-sm text-indigo-100/85 mt-4">
-            <li class="flex items-start gap-2.5">
-              <span class="text-emerald-400 font-bold">&#10003;</span>
-              <span>Free enrollment in all approved courses</span>
+          <ul class="space-y-3 text-sm text-slate-300 mt-4">
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <span>100% free approved courses</span>
             </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-emerald-400 font-bold">&#10003;</span>
-              <span>Automatic lesson progress tracking</span>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <span>Automated progress tracking</span>
             </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-emerald-400 font-bold">&#10003;</span>
-              <span>Auto-graded MCQ quizzes &amp; printable certificates</span>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <span>Auto-graded quizzes &amp; certificates</span>
             </li>
           </ul>
         </div>
-        <div class="text-xs text-indigo-200/80 pt-6 border-t border-white/15 space-y-1">
-          <p>Horus University (HUE) &bull; Digital Transformation Platform</p>
+        <div class="text-xs text-slate-300/85 pt-6 border-t border-white/15 space-y-1">
+          <p>Horus University (HUE) &bull; CourseHub</p>
           <p>Lecturer: Dr. Warda Mohammed &bull; TA: Eng. Aml Sabry</p>
         </div>
       </aside>
 
-      <!-- Right Form Panel -->
       <section class="lg:col-span-7 p-6 sm:p-10">
         <div class="mb-6">
           <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">Create your account</h1>
-          <p class="text-sm text-slate-500 mt-1">Join CourseHub as a Student or Instructor in seconds.</p>
+          <p class="text-sm text-slate-500 mt-1">Join as a Student or Instructor in seconds.</p>
         </div>
 
         <div id="auth-alert" class="hidden mb-5"></div>
@@ -73,7 +74,7 @@
               required
               minlength="2"
               placeholder="Alex Johnson"
-              class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 transition"
+              class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 transition"
             />
           </div>
 
@@ -86,22 +87,33 @@
               required
               autocomplete="email"
               placeholder="alex@example.com"
-              class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 transition"
+              class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 transition"
             />
           </div>
 
           <div>
             <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              minlength="6"
-              autocomplete="new-password"
-              placeholder="Minimum 6 characters"
-              class="w-full min-h-[44px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 transition"
-            />
+            <div class="relative">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                minlength="6"
+                autocomplete="new-password"
+                placeholder="Minimum 6 characters"
+                class="w-full min-h-[44px] rounded-xl border border-slate-300 pl-4 pr-11 py-2.5 text-sm focus:border-brand-500 transition"
+              />
+              <button
+                type="button"
+                data-toggle-password="password"
+                aria-label="Show password"
+                aria-pressed="false"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition"
+              >
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
 
           <div>
@@ -109,16 +121,22 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="cursor-pointer">
                 <input type="radio" name="role" value="STUDENT" checked class="peer sr-only" />
-                <div class="min-h-[60px] rounded-xl border-2 border-slate-200 p-3.5 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/70 peer-checked:text-indigo-900 hover:border-slate-300 transition">
-                  <p class="text-sm font-bold">Student</p>
-                  <p class="text-xs text-slate-500 mt-0.5">Enroll in courses &amp; earn certificates</p>
+                <div class="min-h-[60px] rounded-xl border-2 border-slate-200 p-3.5 peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-900 hover:border-slate-300 transition">
+                  <p class="text-sm font-bold flex items-center gap-1.5">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-500"></i>
+                    <span>Student</span>
+                  </p>
+                  <p class="text-xs text-slate-500 mt-0.5">Learn &amp; earn certificates</p>
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="role" value="INSTRUCTOR" class="peer sr-only" />
-                <div class="min-h-[60px] rounded-xl border-2 border-slate-200 p-3.5 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/70 peer-checked:text-indigo-900 hover:border-slate-300 transition">
-                  <p class="text-sm font-bold">Instructor</p>
-                  <p class="text-xs text-slate-500 mt-0.5">Create courses, lessons &amp; quizzes</p>
+                <div class="min-h-[60px] rounded-xl border-2 border-slate-200 p-3.5 peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-900 hover:border-slate-300 transition">
+                  <p class="text-sm font-bold flex items-center gap-1.5">
+                    <i data-lucide="presentation" class="w-4 h-4 text-brand-500"></i>
+                    <span>Instructor</span>
+                  </p>
+                  <p class="text-xs text-slate-500 mt-0.5">Publish lessons &amp; quizzes</p>
                 </div>
               </label>
             </div>
@@ -127,7 +145,7 @@
           <button
             id="register-submit-btn"
             type="submit"
-            class="w-full min-h-[44px] py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition"
+            class="w-full min-h-[44px] py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition"
           >
             Create Free Account
           </button>
@@ -135,7 +153,7 @@
 
         <p class="text-sm text-center text-slate-600 mt-6">
           Already have an account?
-          <a href="login.html" class="font-semibold text-indigo-600 hover:text-indigo-700">Sign in</a>
+          <a href="login.html" class="font-semibold text-brand-600 hover:text-brand-700">Sign in</a>
         </p>
       </section>
     </div>
@@ -143,6 +161,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/ui-motion.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>

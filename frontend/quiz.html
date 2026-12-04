@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-theme.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="icon" type="image/png" href="assets/CourseHub.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -15,7 +18,7 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center gap-2.5">
-        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200/80 shadow-xs" />
+        <img src="assets/CourseHub.png" alt="CourseHub Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 ring-1 ring-slate-200 shadow-xs" />
         <span class="text-lg font-extrabold tracking-tight text-slate-900 font-display">CourseHub</span>
       </a>
       <nav id="navbar-actions" aria-label="Primary navigation"></nav>
@@ -23,8 +26,9 @@
   </header>
 
   <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
-    <a id="back-to-learn-link" href="student-dashboard.html" class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-indigo-600 hover:text-indigo-700 mb-4">
-      &larr; Back to Course Player
+    <a id="back-to-learn-link" href="student-dashboard.html" class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-brand-600 hover:text-brand-700 mb-4">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      <span>Back to Player</span>
     </a>
 
     <div id="quiz-alert" class="hidden mb-6"></div>
@@ -37,55 +41,56 @@
 
     <!-- Locked State -->
     <section id="quiz-locked-card" class="hidden bg-white rounded-2xl border border-amber-200 p-8 text-center shadow-xs space-y-4">
-      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 font-bold text-2xl flex items-center justify-center mx-auto" aria-hidden="true">
-        &#128274;
+      <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto" aria-hidden="true">
+        <i data-lucide="lock" class="w-7 h-7"></i>
       </div>
       <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 font-display">Assessment Locked</h1>
-      <p id="quiz-locked-message" class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed"></p>
+      <p id="quiz-locked-message" class="text-sm text-slate-600 max-w-md mx-auto"></p>
       <div class="pt-2">
-        <a id="locked-return-btn" href="student-dashboard.html" class="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
-          Return to Lessons
+        <a id="locked-return-btn" href="student-dashboard.html" class="ch-btn min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Return to Lessons</span>
         </a>
       </div>
     </section>
 
     <!-- Quiz Attempt Shell -->
     <section id="quiz-shell" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
-            <p id="quiz-course-title" class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1"></p>
+            <p id="quiz-course-title" class="text-xs font-bold uppercase tracking-wider text-brand-600 mb-1"></p>
             <h1 id="quiz-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display"></h1>
           </div>
           <div class="sm:text-right shrink-0">
-            <span id="quiz-passing-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100"></span>
+            <span id="quiz-passing-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200"></span>
             <p id="quiz-count-label" class="text-xs font-medium text-slate-500 mt-1.5"></p>
           </div>
         </div>
 
         <div id="existing-cert-banner" class="hidden mt-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span id="existing-cert-text" class="text-sm font-medium text-emerald-900"></span>
-          <a id="existing-cert-link" href="#" class="min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shrink-0">
-            View &amp; Print Certificate
+          <a id="existing-cert-link" href="#" class="ch-btn min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shrink-0">
+            <i data-lucide="award" class="w-4 h-4"></i>
+            <span>View Certificate</span>
           </a>
         </div>
       </div>
 
-      <!-- Result Banner -->
       <div id="quiz-result-card" class="hidden rounded-2xl border p-6 sm:p-8 shadow-xs"></div>
 
-      <!-- Questions Form -->
       <form id="quiz-attempt-form" class="space-y-5">
         <div id="quiz-questions-container" class="space-y-5"></div>
 
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
-          <p class="text-xs text-slate-500">Select one answer for each question before submitting for instant grading.</p>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <p class="text-xs text-slate-500">Answer every question for instant grading.</p>
           <button
             id="quiz-submit-btn"
             type="submit"
-            class="min-h-[44px] w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition shrink-0"
+            class="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition shrink-0"
           >
-            Submit Quiz Answers
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Submit Answers</span>
           </button>
         </div>
       </form>
@@ -94,6 +99,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/ui-motion.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/quiz.js"></script>
 </body>

@@ -1,12 +1,16 @@
-/* CourseHub Design System & Print Styles */
+/* CourseHub Design System — Electric Azure (#1A88F8) & Midnight Navy (#09152B) */
 
 :root {
   --ch-bg: #f8fafc;
   --ch-surface: #ffffff;
   --ch-text: #0f172a;
   --ch-muted: #475569;
-  --ch-primary: #4f46e5;
-  --ch-primary-hover: #4338ca;
+  --ch-primary: #1a88f8;
+  --ch-primary-hover: #0b6fd8;
+  --ch-primary-soft: #eff8ff;
+  --ch-primary-border: #bfdbfe;
+  --ch-navy: #09152b;
+  --ch-navy-mid: #0f2952;
 }
 
 html {
@@ -30,13 +34,13 @@ h1, h2, h3, h4, .font-display {
   font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
 }
 
-/* Accessible focus indicators across interactive elements */
+/* Accessible focus rings */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid var(--ch-primary);
   outline-offset: 2px;
 }
 
@@ -54,15 +58,174 @@ textarea:focus-visible {
   overflow: hidden;
 }
 
-/* Subtle dot pattern for hero and certificate backdrops */
+/* Midnight Navy Hero & Mesh Glow */
+.bg-hero-navy {
+  background-color: var(--ch-navy);
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(26, 136, 248, 0.28), transparent 46%),
+    radial-gradient(circle at 12% 88%, rgba(6, 182, 212, 0.16), transparent 44%),
+    linear-gradient(135deg, #09152b 0%, #0d2144 55%, #0f2952 100%);
+}
+
 .bg-grid-pattern {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(191, 219, 254, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .bg-cert-watermark {
-  background-image: radial-gradient(rgba(79, 70, 229, 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(26, 136, 248, 0.06) 1px, transparent 1px);
   background-size: 18px 18px;
+}
+
+/* Tactile Card & Button Interactions */
+.ch-card {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.ch-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--ch-primary-border);
+  box-shadow: 0 14px 30px -12px rgba(26, 136, 248, 0.2), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+}
+
+button:not(:disabled):active,
+a.ch-btn:active {
+  transform: scale(0.98);
+}
+
+/* Staggered Scroll Reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal='visible'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Progress Bar Shimmer */
+.ch-progress-fill {
+  position: relative;
+  overflow: hidden;
+}
+
+.ch-progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: chShimmer 2.4s infinite;
+}
+
+@keyframes chShimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Toast Slide-In Animation */
+.ch-toast {
+  animation: chToastIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ch-toast-leaving {
+  animation: chToastOut 220ms ease forwards;
+}
+
+@keyframes chToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chToastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+/* Modal & Custom Dropdown Entrance */
+.ch-modal-panel {
+  animation: chModalPop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch-select-menu {
+  animation: chSelectPop 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
+
+.ch-select-menu.ch-select-up {
+  transform-origin: bottom center;
+}
+
+@keyframes chSelectPop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chModalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .ch-card,
+  .ch-card:hover,
+  button:active,
+  a.ch-btn:active,
+  .ch-toast,
+  .ch-modal-panel,
+  .ch-select-menu {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .ch-progress-fill::after {
+    animation: none !important;
+    display: none;
+  }
 }
 
 /* Fixed-Dimension Certificate Canvas (1000x707 A4 Landscape ratio) */

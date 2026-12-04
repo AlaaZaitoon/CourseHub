@@ -7,6 +7,12 @@
     ADMIN: 'admin-dashboard.html',
   };
 
+  function refreshIcons() {
+    if (window.CourseHubUI && typeof window.CourseHubUI.refreshIcons === 'function') {
+      window.CourseHubUI.refreshIcons();
+    }
+  }
+
   function getToken() {
     return localStorage.getItem(TOKEN_KEY);
   }
@@ -78,12 +84,12 @@
 
   function getRoleBadgeHtml(role) {
     const styles = {
-      ADMIN: 'bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-200',
+      ADMIN: 'bg-slate-900 text-white ring-1 ring-inset ring-slate-700',
       INSTRUCTOR: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',
-      STUDENT: 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200',
+      STUDENT: 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200',
     };
     const cls = styles[role] || 'bg-slate-100 text-slate-700';
-    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${cls}">${escapeHtml(
+    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${cls}">${escapeHtml(
       role
     )}</span>`;
   }
@@ -91,7 +97,10 @@
   function isCurrentPage(filename) {
     const path = window.location.pathname.toLowerCase();
     const base = filename.replace('.html', '');
-    if (filename === 'index.html' && (path === '/' || path.endsWith('/index') || path.endsWith('/index.html'))) {
+    if (
+      filename === 'index.html' &&
+      (path === '/' || path.endsWith('/index') || path.endsWith('/index.html'))
+    ) {
       return true;
     }
     return path.endsWith(`/${filename}`) || path.endsWith(`/${base}`);
@@ -105,7 +114,6 @@
     const token = getToken();
     const header = navContainer.closest('header');
 
-    // Remove any previously injected mobile menu panel before re-rendering
     const existingPanel = document.getElementById('mobile-nav-panel');
     if (existingPanel) {
       existingPanel.remove();
@@ -113,7 +121,7 @@
 
     const catalogActive = isCurrentPage('index.html');
     const catalogLinkClass = catalogActive
-      ? 'text-indigo-600 bg-indigo-50/80'
+      ? 'text-brand-600 bg-brand-50'
       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80';
 
     if (token && user) {
@@ -126,25 +134,26 @@
           : 'My Learning';
       const dashboardActive = isCurrentPage(dashboardHref);
       const dashboardLinkClass = dashboardActive
-        ? 'text-indigo-600 bg-indigo-50/80'
+        ? 'text-brand-600 bg-brand-50'
         : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/80';
 
       navContainer.innerHTML = `
         <div class="hidden md:flex items-center gap-2">
-          <a href="index.html" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${catalogLinkClass}">
-            Catalog
+          <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition ${catalogLinkClass}">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Catalog</span>
           </a>
-          <a id="nav-dashboard-link" href="${escapeHtml(dashboardHref)}" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${dashboardLinkClass}">
-            ${escapeHtml(dashboardLabel)}
+          <a id="nav-dashboard-link" href="${escapeHtml(dashboardHref)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition ${dashboardLinkClass}">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>${escapeHtml(dashboardLabel)}</span>
           </a>
           <div class="flex items-center gap-2.5 pl-3 ml-1 border-l border-slate-200">
-            <div class="text-right leading-tight">
-              <p class="text-sm font-semibold text-slate-800 max-w-[160px] truncate">${escapeHtml(user.full_name)}</p>
-            </div>
+            <p class="text-sm font-semibold text-slate-800 max-w-[160px] truncate">${escapeHtml(user.full_name)}</p>
             ${getRoleBadgeHtml(user.role)}
           </div>
-          <button id="logout-btn" type="button" class="ml-1 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-            Sign Out
+          <button id="logout-btn" type="button" class="ml-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Sign Out</span>
           </button>
         </div>
 
@@ -156,9 +165,7 @@
           aria-label="Toggle navigation menu"
           class="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
+          <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       `;
 
@@ -176,14 +183,17 @@
             ${getRoleBadgeHtml(user.role)}
           </div>
           <div class="flex flex-col gap-1.5">
-            <a href="index.html" class="min-h-[44px] flex items-center px-3.5 rounded-xl text-sm font-semibold ${catalogLinkClass}">
-              Course Catalog
+            <a href="index.html" class="min-h-[44px] flex items-center gap-2 px-3.5 rounded-xl text-sm font-semibold ${catalogLinkClass}">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              <span>Course Catalog</span>
             </a>
-            <a id="mobile-nav-dashboard-link" href="${escapeHtml(dashboardHref)}" class="min-h-[44px] flex items-center px-3.5 rounded-xl text-sm font-semibold ${dashboardLinkClass}">
-              ${escapeHtml(dashboardLabel)}
+            <a id="mobile-nav-dashboard-link" href="${escapeHtml(dashboardHref)}" class="min-h-[44px] flex items-center gap-2 px-3.5 rounded-xl text-sm font-semibold ${dashboardLinkClass}">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>${escapeHtml(dashboardLabel)}</span>
             </a>
-            <button id="mobile-logout-btn" type="button" class="min-h-[44px] w-full text-left px-3.5 rounded-xl text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">
-              Sign Out
+            <button id="mobile-logout-btn" type="button" class="min-h-[44px] w-full flex items-center gap-2 text-left px-3.5 rounded-xl text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>Sign Out</span>
             </button>
           </div>
         `;
@@ -217,18 +227,21 @@
 
       navContainer.innerHTML = `
         <div class="hidden md:flex items-center gap-2">
-          <a href="index.html" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${catalogLinkClass}">
-            Catalog
+          <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition ${catalogLinkClass}">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Catalog</span>
           </a>
-          <a href="login.html" class="px-4 py-2 rounded-xl text-sm font-semibold transition ${
-            loginActive ? 'text-indigo-600 bg-indigo-50/80' : 'text-slate-700 hover:bg-slate-100'
+          <a href="login.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition ${
+            loginActive ? 'text-brand-600 bg-brand-50' : 'text-slate-700 hover:bg-slate-100'
           }">
-            Sign In
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Sign In</span>
           </a>
-          <a href="register.html" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition ${
-            registerActive ? 'ring-2 ring-indigo-300' : ''
+          <a href="register.html" class="ch-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-brand-500 hover:bg-brand-600 shadow-xs transition ${
+            registerActive ? 'ring-2 ring-brand-200' : ''
           }">
-            Get Started
+            <span>Get Started</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </a>
         </div>
 
@@ -240,9 +253,7 @@
           aria-label="Toggle navigation menu"
           class="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
+          <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       `;
 
@@ -252,14 +263,17 @@
         mobilePanel.className =
           'hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg';
         mobilePanel.innerHTML = `
-          <a href="index.html" class="min-h-[44px] flex items-center px-3.5 rounded-xl text-sm font-semibold ${catalogLinkClass}">
-            Course Catalog
+          <a href="index.html" class="min-h-[44px] flex items-center gap-2 px-3.5 rounded-xl text-sm font-semibold ${catalogLinkClass}">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Course Catalog</span>
           </a>
-          <a href="login.html" class="min-h-[44px] flex items-center px-3.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
-            Sign In
+          <a href="login.html" class="min-h-[44px] flex items-center gap-2 px-3.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Sign In</span>
           </a>
-          <a href="register.html" class="min-h-[44px] flex items-center justify-center px-4 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">
-            Create Free Account
+          <a href="register.html" class="min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-xl text-sm font-semibold text-white bg-brand-500 hover:bg-brand-600 shadow-xs">
+            <span>Create Free Account</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </a>
         `;
         header.appendChild(mobilePanel);
@@ -275,6 +289,8 @@
         toggleBtn.setAttribute('aria-expanded', String(!isOpen));
       });
     }
+
+    refreshIcons();
   }
 
   function initLoginPage() {
@@ -301,7 +317,7 @@
       const password = passwordInput.value;
 
       if (!email || !password) {
-        showAlert('auth-alert', 'Please enter both your email address and password.');
+        showAlert('auth-alert', 'Enter your email and password.');
         return;
       }
 
@@ -318,7 +334,7 @@
         setAuthSession(result.data.token, result.data.user);
         redirectByRole(result.data.user.role);
       } catch (err) {
-        showAlert('auth-alert', err.message || 'Unable to sign in. Please verify your credentials.');
+        showAlert('auth-alert', err.message || 'Unable to sign in.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Sign In';
@@ -367,7 +383,7 @@
         setAuthSession(result.data.token, result.data.user);
         redirectByRole(result.data.user.role);
       } catch (err) {
-        showAlert('auth-alert', err.message || 'Unable to create your account.');
+        showAlert('auth-alert', err.message || 'Unable to create account.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Create Free Account';
