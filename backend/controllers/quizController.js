@@ -202,11 +202,9 @@ const addQuestion = asyncHandler(async (req, res) => {
   });
 });
 
-const deleteQuestion = asyncHandler(async (req, res) => {
-  const questionId = parsePositiveId(req.params.questionId, 'question ID');
-
-  const { rows: existing } = await pool.query(
-    `SELECT qs.question_id, c.instructor_id
+async function assertQuestionOwner(questionId, instructorId) {
+  const { rows } = await pool.query(
+    `SELECT qs.question_id, qs.quiz_id, c.instructor_id
      FROM questions qs
      JOIN quizzes q ON q.quiz_id = qs.quiz_id
      JOIN courses c ON c.course_id = q.course_id
@@ -214,12 +212,44 @@ const deleteQuestion = asyncHandler(async (req, res) => {
     [questionId]
   );
 
-  if (existing.length === 0) {
+  if (rows.length === 0) {
     throw new AppError('Question not found.', 404);
   }
-  if (existing[0].instructor_id !== req.user.user_id) {
+  if (rows[0].instructor_id !== instructorId) {
     throw new AppError('Access denied. You do not own this question.', 403);
   }
+
+  return rows[0];
+}
+
+const updateQuestion = asyncHandler(async (req, res) => {
+  const questionId = parsePositiveId(req.params.questionId, 'question ID');
+  await assertQuestionOwner(questionId, req.user.user_id);
+
+  const q = validateQuestionPayload(req.body);
+  const { rows } = await pool.query(
+    `UPDATE questions
+     SET question_text = $1,
+         option_a = $2,
+         option_b = $3,
+         option_c = $4,
+         option_d = $5,
+         correct_option = $6
+     WHERE question_id = $7
+     RETURNING question_id, quiz_id, question_text, option_a, option_b, option_c, option_d, correct_option`,
+    [q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option, questionId]
+  );
+
+  res.status(200).json({
+    success: true,
+    message: 'Question updated successfully.',
+    data: { question: rows[0] },
+  });
+});
+
+const deleteQuestion = asyncHandler(async (req, res) => {
+  const questionId = parsePositiveId(req.params.questionId, 'question ID');
+  await assertQuestionOwner(questionId, req.user.user_id);
 
   await pool.query('DELETE FROM questions WHERE question_id = $1', [questionId]);
 
@@ -448,6 +478,7 @@ module.exports = {
   getQuizForInstructor,
   updateQuiz,
   addQuestion,
+  updateQuestion,
   deleteQuestion,
   getQuizForStudent,
   submitQuiz,

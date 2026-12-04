@@ -44,6 +44,56 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* Modern Custom Scrollbars (Page, Modals, Lesson Checklist, Tables, Dropdowns) */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background-color 180ms ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ch-primary);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--ch-primary-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.ch-modal-panel::-webkit-scrollbar,
+.ch-select-menu::-webkit-scrollbar,
+#player-lesson-list::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar,
+textarea::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+}
+
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;

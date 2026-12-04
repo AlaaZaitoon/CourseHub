@@ -20,6 +20,12 @@ router.post(
   requireRole('INSTRUCTOR'),
   quizController.addQuestion
 );
+router.put(
+  '/questions/:questionId',
+  verifyToken,
+  requireRole('INSTRUCTOR'),
+  quizController.updateQuestion
+);
 router.delete(
   '/questions/:questionId',
   verifyToken,

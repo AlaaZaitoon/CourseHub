@@ -388,6 +388,21 @@
     }
   }
 
+  function resetQuizQuestionForm() {
+    const hasQuiz = Boolean(quizCache && quizCache.quiz);
+    document.getElementById('q-edit-id').value = '';
+    document.getElementById('quiz-question-form').reset();
+    document.getElementById('q-correct').value = 'A';
+    if (window.CourseHubUI && typeof window.CourseHubUI.syncSelect === 'function') {
+      window.CourseHubUI.syncSelect(document.getElementById('q-correct'));
+    }
+    document.getElementById('quiz-question-heading').textContent = 'Add MCQ Question';
+    document.getElementById('quiz-cancel-edit-btn').classList.add('hidden');
+    document.getElementById('quiz-add-question-btn').textContent = hasQuiz
+      ? 'Add Question'
+      : 'Create Quiz & Add Question';
+  }
+
   function renderQuizModalContent() {
     const quiz = quizCache.quiz;
     const questions = quizCache.questions || [];
@@ -397,7 +412,6 @@
     const passingInput = document.getElementById('quiz-passing-input');
     const saveSettingsBtn = document.getElementById('quiz-save-settings-btn');
     const newBadge = document.getElementById('quiz-new-badge');
-    const addBtn = document.getElementById('quiz-add-question-btn');
     const listEl = document.getElementById('quiz-questions-list');
 
     if (quiz) {
@@ -406,15 +420,15 @@
       passingInput.value = String(Math.round(Number(quiz.passing_score)));
       saveSettingsBtn.classList.remove('hidden');
       newBadge.classList.add('hidden');
-      addBtn.textContent = 'Add Question';
     } else {
       quizIdInput.value = '';
       titleInput.value = '';
       passingInput.value = '60';
       saveSettingsBtn.classList.add('hidden');
       newBadge.classList.remove('hidden');
-      addBtn.textContent = 'Create Quiz & Add Question';
     }
+
+    resetQuizQuestionForm();
 
     if (questions.length === 0) {
       listEl.innerHTML =
@@ -436,10 +450,16 @@
               <p class="text-sm font-bold text-slate-900">
                 <span class="text-brand-600">Q${idx + 1}.</span> ${escapeHtml(q.question_text)}
               </p>
-              <button type="button" data-delete-question="${escapeHtml(q.question_id)}"
-                class="min-h-[36px] px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 shrink-0">
-                Delete
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-question="${escapeHtml(q.question_id)}"
+                  class="min-h-[36px] px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+                  Edit
+                </button>
+                <button type="button" data-delete-question="${escapeHtml(q.question_id)}"
+                  class="min-h-[36px] px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">
+                  Delete
+                </button>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               ${opts
@@ -461,6 +481,34 @@
         `;
       })
       .join('');
+
+    listEl.querySelectorAll('[data-edit-question]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const questionId = Number(btn.getAttribute('data-edit-question'));
+        const qIdx = questions.findIndex((item) => item.question_id === questionId);
+        const question = questions[qIdx];
+        if (!question) return;
+
+        document.getElementById('q-edit-id').value = String(question.question_id);
+        document.getElementById('q-text').value = question.question_text;
+        document.getElementById('q-opt-a').value = question.option_a;
+        document.getElementById('q-opt-b').value = question.option_b;
+        document.getElementById('q-opt-c').value = question.option_c;
+        document.getElementById('q-opt-d').value = question.option_d;
+        document.getElementById('q-correct').value = question.correct_option;
+        if (window.CourseHubUI && typeof window.CourseHubUI.syncSelect === 'function') {
+          window.CourseHubUI.syncSelect(document.getElementById('q-correct'));
+        }
+        document.getElementById('quiz-question-heading').textContent = `Edit Question #${qIdx + 1}`;
+        document.getElementById('quiz-add-question-btn').textContent = 'Save Question';
+        document.getElementById('quiz-cancel-edit-btn').classList.remove('hidden');
+
+        document.getElementById('quiz-question-form').scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+      });
+    });
 
     listEl.querySelectorAll('[data-delete-question]').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -532,6 +580,7 @@
     });
 
     document.getElementById('lesson-cancel-edit-btn').addEventListener('click', resetLessonForm);
+    document.getElementById('quiz-cancel-edit-btn').addEventListener('click', resetQuizQuestionForm);
 
     document.getElementById('create-course-form').addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -647,6 +696,7 @@
 
       const courseId = Number(document.getElementById('quiz-course-id').value);
       const quizId = document.getElementById('quiz-id').value;
+      const editQuestionId = document.getElementById('q-edit-id').value;
 
       const questionPayload = {
         question_text: document.getElementById('q-text').value.trim(),
@@ -658,7 +708,12 @@
       };
 
       try {
-        if (!quizId) {
+        if (editQuestionId) {
+          await apiRequest(`/quizzes/questions/${encodeURIComponent(editQuestionId)}`, {
+            method: 'PUT',
+            body: questionPayload,
+          });
+        } else if (!quizId) {
           const title = document.getElementById('quiz-title-input').value.trim();
           const passingScore = Number(document.getElementById('quiz-passing-input').value);
           if (title.length < 3) {
@@ -681,10 +736,11 @@
           });
         }
 
-        event.target.reset();
         await refreshQuizModal(courseId);
         await loadMyCourses();
-        if (window.showToast) window.showToast('Quiz saved!', 'success');
+        if (window.showToast) {
+          window.showToast(editQuestionId ? 'Question updated!' : 'Quiz saved!', 'success');
+        }
       } catch (err) {
         showAlert('quiz-modal-alert', err.message || 'Unable to save question.');
       }
